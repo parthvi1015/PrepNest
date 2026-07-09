@@ -1,0 +1,74 @@
+[
+  {
+    "user_email": "alice@example.com",
+    "interview_type": "text",
+    "company_target": "Google",
+    "role_target": "Software Engineer",
+    "difficulty": "hard",
+    "status": "completed",
+    "questions": [
+      {
+        "question_text": "Explain the difference between process and thread in operating systems.",
+        "category": "technical",
+        "difficulty": "medium",
+        "expected_topics": ["memory isolation", "context switching", "shared resources", "IPC"]
+      },
+      {
+        "question_text": "Design a URL shortener service like bit.ly. Walk through the system design.",
+        "category": "technical",
+        "difficulty": "hard",
+        "expected_topics": ["hashing", "load balancing", "database sharding", "caching", "scalability"]
+      },
+      {
+        "question_text": "Tell me about a time you disagreed with a team decision. How did you handle it?",
+        "category": "behavioral",
+        "difficulty": "medium",
+        "expected_topics": ["conflict resolution", "communication", "teamwork", "outcome"]
+      }
+    ]
+  },
+  {
+    "user_email": "bob@example.com",
+    "interview_type": "voice",
+    "company_target": "Amazon",
+    "role_target": "Data Scientist",
+    "difficulty": "medium",
+    "status": "completed",
+    "questions": [
+      {
+        "question_text": "What is the bias-variance tradeoff and how does it affect model selection?",
+        "category": "technical",
+        "difficulty": "medium",
+        "expected_topics": ["underfitting", "overfitting", "model complexity", "regularization"]
+      },
+      {
+        "question_text": "Describe a situation where you used data to drive a business decision.",
+        "category": "behavioral",
+        "difficulty": "medium",
+        "expected_topics": ["data-driven decision", "impact", "metrics", "communication"]
+      }
+    ]
+  },
+  {
+    "user_email": "carol@example.com",
+    "interview_type": "coding",
+    "company_target": "Meta",
+    "role_target": "Frontend Developer",
+    "difficulty": "medium",
+    "status": "in_progress",
+    "questions": [
+      {
+        "question_text": "Implement a debounce function in JavaScript.",
+        "category": "technical",
+        "difficulty": "medium",
+        "expected_topics": ["closures", "setTimeout", "clearTimeout", "higher-order functions"]
+      },
+      {
+        "question_text": "Explain how React's reconciliation algorithm (Fiber) works.",
+        "category": "technical",
+        "difficulty": "hard",
+        "expected_topics": ["virtual DOM", "diffing", "fiber nodes", "priority", "commit phase"]
+      }
+    ]
+  }
+]

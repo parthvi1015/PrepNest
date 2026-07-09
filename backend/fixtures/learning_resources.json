@@ -1,0 +1,182 @@
+[
+  {
+    "title": "Python Official Documentation",
+    "url": "https://docs.python.org/3/",
+    "description": "Comprehensive official Python language reference and library docs.",
+    "skill_tags": ["Python", "programming"],
+    "resource_type": "documentation",
+    "difficulty": "intermediate",
+    "platform": "python.org"
+  },
+  {
+    "title": "System Design Primer — GitHub",
+    "url": "https://github.com/donnemartin/system-design-primer",
+    "description": "Learn how to design large-scale distributed systems.",
+    "skill_tags": ["System Design", "Distributed Systems", "Scalability", "load balancing", "caching"],
+    "resource_type": "article",
+    "difficulty": "advanced",
+    "platform": "GitHub"
+  },
+  {
+    "title": "CS50's Introduction to Computer Science",
+    "url": "https://cs50.harvard.edu/x/",
+    "description": "Harvard's legendary intro to CS — algorithms, data structures, and more.",
+    "skill_tags": ["algorithms", "data structures", "C", "Python", "SQL"],
+    "resource_type": "course",
+    "difficulty": "beginner",
+    "platform": "edX"
+  },
+  {
+    "title": "Docker for Beginners — Official Tutorial",
+    "url": "https://docs.docker.com/get-started/",
+    "description": "Official Docker getting started guide with hands-on exercises.",
+    "skill_tags": ["Docker", "containerization", "DevOps"],
+    "resource_type": "documentation",
+    "difficulty": "beginner",
+    "platform": "Docker"
+  },
+  {
+    "title": "Kubernetes in Action (Free Chapters)",
+    "url": "https://kubernetes.io/docs/tutorials/",
+    "description": "Official Kubernetes tutorials covering pods, deployments, and services.",
+    "skill_tags": ["Kubernetes", "container orchestration", "DevOps"],
+    "resource_type": "documentation",
+    "difficulty": "advanced",
+    "platform": "Kubernetes.io"
+  },
+  {
+    "title": "Machine Learning Crash Course by Google",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "description": "Google's fast-paced intro to ML featuring TensorFlow APIs.",
+    "skill_tags": ["Machine Learning", "TensorFlow", "gradient descent", "overfitting", "regularization"],
+    "resource_type": "course",
+    "difficulty": "beginner",
+    "platform": "Google Developers"
+  },
+  {
+    "title": "StatQuest: Machine Learning — YouTube",
+    "url": "https://www.youtube.com/c/joshstarmer",
+    "description": "Clear visual explanations of ML algorithms and statistics.",
+    "skill_tags": ["Machine Learning", "statistics", "bias-variance tradeoff", "K-Means", "gradient descent"],
+    "resource_type": "video",
+    "difficulty": "beginner",
+    "platform": "YouTube"
+  },
+  {
+    "title": "React Official Documentation",
+    "url": "https://react.dev/",
+    "description": "Official React docs including Hooks, Fiber, and performance guides.",
+    "skill_tags": ["React", "React Hooks", "JSX", "reconciliation", "virtual DOM"],
+    "resource_type": "documentation",
+    "difficulty": "intermediate",
+    "platform": "React"
+  },
+  {
+    "title": "TypeScript Handbook",
+    "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+    "description": "Official comprehensive guide to TypeScript language features.",
+    "skill_tags": ["TypeScript", "type systems", "interfaces", "generics"],
+    "resource_type": "documentation",
+    "difficulty": "intermediate",
+    "platform": "TypeScript"
+  },
+  {
+    "title": "JavaScript: The Good Parts (MDN Web Docs)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "description": "MDN's complete JavaScript guide — closures, events, promises, and more.",
+    "skill_tags": ["JavaScript", "closures", "event bubbling", "promises", "async"],
+    "resource_type": "documentation",
+    "difficulty": "intermediate",
+    "platform": "MDN"
+  },
+  {
+    "title": "SQL for Data Science — Coursera",
+    "url": "https://www.coursera.org/learn/sql-for-data-science",
+    "description": "Learn SQL for data analysis, joins, subqueries, and aggregations.",
+    "skill_tags": ["SQL", "database indexing", "joins", "data analysis"],
+    "resource_type": "course",
+    "difficulty": "beginner",
+    "platform": "Coursera"
+  },
+  {
+    "title": "Designing Data-Intensive Applications (DDIA) — Summary",
+    "url": "https://dataintensive.net/",
+    "description": "Deep dive into databases, CAP theorem, distributed systems, and replication.",
+    "skill_tags": ["System Design", "CAP theorem", "databases", "replication", "Distributed Systems"],
+    "resource_type": "article",
+    "difficulty": "advanced",
+    "platform": "O'Reilly"
+  },
+  {
+    "title": "LeetCode — Top 150 Interview Questions",
+    "url": "https://leetcode.com/studyplan/top-interview-150/",
+    "description": "Curated list of top 150 algorithmic problems for technical interviews.",
+    "skill_tags": ["algorithms", "data structures", "dynamic programming", "graphs", "trees"],
+    "resource_type": "practice",
+    "difficulty": "intermediate",
+    "platform": "LeetCode"
+  },
+  {
+    "title": "GraphQL Official Tutorials",
+    "url": "https://graphql.org/learn/",
+    "description": "Learn GraphQL from the ground up: queries, mutations, subscriptions, and schemas.",
+    "skill_tags": ["GraphQL", "API design", "REST vs GraphQL"],
+    "resource_type": "documentation",
+    "difficulty": "intermediate",
+    "platform": "GraphQL"
+  },
+  {
+    "title": "AWS Cloud Practitioner Essentials — Free",
+    "url": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/",
+    "description": "Free AWS course covering core services, security, and cloud architecture.",
+    "skill_tags": ["AWS", "cloud computing", "AWS SageMaker", "S3", "EC2"],
+    "resource_type": "course",
+    "difficulty": "beginner",
+    "platform": "AWS Training"
+  },
+  {
+    "title": "React Performance Optimization — YouTube",
+    "url": "https://www.youtube.com/results?search_query=react+performance+optimization",
+    "description": "Video series on memoization, virtualization, code splitting, and profiling.",
+    "skill_tags": ["React", "Performance Optimization", "useMemo", "React.memo", "code-splitting"],
+    "resource_type": "video",
+    "difficulty": "advanced",
+    "platform": "YouTube"
+  },
+  {
+    "title": "Behavioral Interview Prep — STAR Method",
+    "url": "https://www.themuse.com/advice/star-interview-method",
+    "description": "How to answer behavioral questions using the STAR framework with examples.",
+    "skill_tags": ["behavioral interview", "communication", "teamwork", "STAR method"],
+    "resource_type": "article",
+    "difficulty": "beginner",
+    "platform": "The Muse"
+  },
+  {
+    "title": "Apache Spark for Big Data — Databricks Free Training",
+    "url": "https://academy.databricks.com/",
+    "description": "Free Databricks courses on Spark, Delta Lake, and MLflow.",
+    "skill_tags": ["Spark", "big data", "MLOps", "distributed computing"],
+    "resource_type": "course",
+    "difficulty": "advanced",
+    "platform": "Databricks"
+  },
+  {
+    "title": "A/B Testing Guide — Optimizely",
+    "url": "https://www.optimizely.com/optimization-glossary/ab-testing/",
+    "description": "Comprehensive guide to A/B testing methodology and statistical significance.",
+    "skill_tags": ["A/B Testing", "statistics", "experimentation", "data analysis"],
+    "resource_type": "article",
+    "difficulty": "intermediate",
+    "platform": "Optimizely"
+  },
+  {
+    "title": "CSS Tricks — Complete Guide to Flexbox & Grid",
+    "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
+    "description": "Visual guides to CSS Flexbox and Grid layouts.",
+    "skill_tags": ["CSS", "Flexbox", "CSS Grid", "responsive design"],
+    "resource_type": "article",
+    "difficulty": "beginner",
+    "platform": "CSS-Tricks"
+  }
+]

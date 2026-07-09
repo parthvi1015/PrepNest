@@ -1,0 +1,77 @@
+[
+  {
+    "user_email": "alice@example.com",
+    "file_name": "alice_resume.pdf",
+    "file_path": "media/resumes/alice_resume.pdf",
+    "file_type": "pdf",
+    "target_job": "Software Engineer",
+    "target_company": "Google",
+    "raw_text": "Alice Sharma | alice@example.com | +91-9876543210\nSkills: Python, Django, REST APIs, PostgreSQL, Docker, Git\nExperience: 2.5 years at TechStartup Inc as Backend Developer\nEducation: B.Tech Computer Science, BITS Pilani, 2022\nCertifications: AWS Certified Developer, Python for Data Science (Coursera)",
+    "parsed_data": {
+      "name": "Alice Sharma",
+      "email": "alice@example.com",
+      "phone": "+91-9876543210",
+      "skills": ["Python", "Django", "REST APIs", "PostgreSQL", "Docker", "Git"],
+      "experience_years": 2.5,
+      "education": ["B.Tech Computer Science, BITS Pilani, 2022"],
+      "certifications": ["AWS Certified Developer", "Python for Data Science (Coursera)"],
+      "missing_skills_for_target": ["Kubernetes", "System Design", "Golang"],
+      "grammar_score_out_of_10": 8,
+      "summary": "Backend developer with 2.5 years of experience building scalable REST APIs using Python and Django."
+    },
+    "ats_score": 72.5,
+    "ats_category": "Moderate Match",
+    "missing_skills": ["Kubernetes", "System Design", "Golang"],
+    "grammar_score": 8
+  },
+  {
+    "user_email": "bob@example.com",
+    "file_name": "bob_resume.pdf",
+    "file_path": "media/resumes/bob_resume.pdf",
+    "file_type": "pdf",
+    "target_job": "Data Scientist",
+    "target_company": "Amazon",
+    "raw_text": "Bob Mehta | bob@example.com\nSkills: Python, Pandas, NumPy, Scikit-learn, TensorFlow, SQL, Tableau\nExperience: 1 year internship at DataCorp as ML Intern\nEducation: M.Sc Statistics, IIT Bombay, 2024",
+    "parsed_data": {
+      "name": "Bob Mehta",
+      "email": "bob@example.com",
+      "phone": null,
+      "skills": ["Python", "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "SQL", "Tableau"],
+      "experience_years": 1.0,
+      "education": ["M.Sc Statistics, IIT Bombay, 2024"],
+      "certifications": [],
+      "missing_skills_for_target": ["Spark", "AWS SageMaker", "MLOps", "A/B Testing"],
+      "grammar_score_out_of_10": 7,
+      "summary": "Data science graduate with strong statistical foundations and hands-on ML experience."
+    },
+    "ats_score": 61.0,
+    "ats_category": "Moderate Match",
+    "missing_skills": ["Spark", "AWS SageMaker", "MLOps", "A/B Testing"],
+    "grammar_score": 7
+  },
+  {
+    "user_email": "carol@example.com",
+    "file_name": "carol_resume.docx",
+    "file_path": "media/resumes/carol_resume.docx",
+    "file_type": "docx",
+    "target_job": "Frontend Developer",
+    "target_company": "Meta",
+    "raw_text": "Carol Patel | carol@example.com\nSkills: React, TypeScript, CSS, Redux, Next.js, Webpack, Jest\nExperience: 3 years at WebAgency as Frontend Developer\nEducation: B.Sc Computer Science, Mumbai University, 2021\nCertifications: Meta Frontend Developer Certificate",
+    "parsed_data": {
+      "name": "Carol Patel",
+      "email": "carol@example.com",
+      "phone": null,
+      "skills": ["React", "TypeScript", "CSS", "Redux", "Next.js", "Webpack", "Jest"],
+      "experience_years": 3.0,
+      "education": ["B.Sc Computer Science, Mumbai University, 2021"],
+      "certifications": ["Meta Frontend Developer Certificate"],
+      "missing_skills_for_target": ["GraphQL", "React Native", "Performance Optimization"],
+      "grammar_score_out_of_10": 9,
+      "summary": "Experienced frontend developer specializing in React ecosystem with strong TypeScript skills."
+    },
+    "ats_score": 85.0,
+    "ats_category": "Strong Match",
+    "missing_skills": ["GraphQL", "React Native", "Performance Optimization"],
+    "grammar_score": 9
+  }
+]

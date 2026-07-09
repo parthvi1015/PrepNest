@@ -1,0 +1,495 @@
+[
+  {
+    "user_email": "alice@example.com",
+    "question_text": "Explain the difference between process and thread in operating systems.",
+    "user_response": "A process is an independent program in execution with its own memory space, while a thread is a lighter unit of execution within a process that shares memory. Processes are isolated and communicate via IPC mechanisms, while threads share the same heap but have separate stacks.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.5,
+      "keyword_density_percentage": 72.0,
+      "grammatical_errors": 0,
+      "completeness_index": 7.5,
+      "depth_of_explanation": 7.0,
+      "relevance_to_question": 9.0,
+      "qualitative_feedback": "Good answer covering the key distinction. Could mention context switching overhead and specific IPC mechanisms like pipes and semaphores."
+    },
+    "ml_final_score": 78.2,
+    "feedback": "Good answer covering key distinctions. Mention context switching and specific IPC mechanisms for a stronger response.",
+    "response_duration_seconds": 45.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "Design a URL shortener service like bit.ly.",
+    "user_response": "I'd use a base62 encoding scheme to generate short codes. The system would have a web server layer, a database to store the long-to-short URL mapping, and a caching layer using Redis to serve frequent requests quickly. For scaling, I'd use consistent hashing for database sharding.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 7.0,
+      "keyword_density_percentage": 65.0,
+      "grammatical_errors": 1,
+      "completeness_index": 6.5,
+      "depth_of_explanation": 6.0,
+      "relevance_to_question": 8.5,
+      "qualitative_feedback": "Decent system overview. Missing discussion of load balancer, CDN, analytics tracking, and availability/reliability considerations."
+    },
+    "ml_final_score": 65.8,
+    "feedback": "Good start. Add load balancing, CDN, analytics, and fault tolerance to make this a complete system design.",
+    "response_duration_seconds": 90.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "What is the bias-variance tradeoff and how does it affect model selection?",
+    "user_response": "The bias-variance tradeoff describes the tension between a model's simplicity and its flexibility. High bias means the model underfits — it's too simple to capture patterns. High variance means it overfits — it memorizes training data but generalizes poorly. We select models by minimizing total error, which is the sum of bias squared, variance, and irreducible noise. Regularization techniques like L1/L2 help control variance.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 80.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Excellent answer. Could additionally mention cross-validation for empirical model selection."
+    },
+    "ml_final_score": 88.4,
+    "feedback": "Excellent explanation. Adding cross-validation discussion would make this perfect.",
+    "response_duration_seconds": 60.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "Tell me about a time you disagreed with a team decision.",
+    "user_response": "In my previous role, our team decided to use a monolithic architecture for a new service. I disagreed because I foresaw scaling challenges. I documented my concerns with data, presented a microservices proposal in a team meeting, and we agreed on a modular monolith as a compromise. It worked well for our scale.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.0,
+      "keyword_density_percentage": 60.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 7.5,
+      "relevance_to_question": 9.0,
+      "qualitative_feedback": "Strong STAR-method answer. Clearly shows constructive disagreement and outcome focus."
+    },
+    "ml_final_score": 80.5,
+    "feedback": "Strong STAR response. Demonstrates data-driven advocacy and collaborative resolution.",
+    "response_duration_seconds": 75.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "What is React's reconciliation algorithm?",
+    "user_response": "React uses a virtual DOM diffing algorithm to determine minimal DOM updates. When state changes, React creates a new virtual DOM tree and compares it with the previous one using a heuristic O(n) algorithm. React Fiber extended this with a priority-based scheduler allowing interruptions for high-priority updates.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.5,
+      "keyword_density_percentage": 75.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.0,
+      "depth_of_explanation": 8.0,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Very good answer. Could elaborate on the two-phase commit vs. render phases in Fiber."
+    },
+    "ml_final_score": 83.7,
+    "feedback": "Excellent technical answer. Mention the render phase vs commit phase distinction for full marks.",
+    "response_duration_seconds": 55.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "Describe a situation where you used data to drive a business decision.",
+    "user_response": "During my internship, I analyzed user drop-off rates in the onboarding funnel. I found that 60% of users abandoned at step 3 — the card details page. I built a cohort analysis and A/B tested a simplified form. The redesign reduced drop-off by 25%, directly impacting conversion.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 70.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Excellent STAR answer with clear quantitative impact and methodology."
+    },
+    "ml_final_score": 90.1,
+    "feedback": "Outstanding response with clear metrics and business impact. Model answer.",
+    "response_duration_seconds": 70.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "What is the time complexity of quicksort in worst case?",
+    "user_response": "It's O(n log n) in all cases.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 2.0,
+      "keyword_density_percentage": 15.0,
+      "grammatical_errors": 0,
+      "completeness_index": 1.0,
+      "depth_of_explanation": 1.0,
+      "relevance_to_question": 4.0,
+      "qualitative_feedback": "Incorrect. Quicksort has O(n^2) worst case complexity (when the pivot is always the smallest or largest element). Expected discussion of pivot selection strategies."
+    },
+    "ml_final_score": 18.5,
+    "feedback": "Incorrect. Quicksort worst case is O(n^2). Consider randomized pivot selection for O(n log n) average.",
+    "response_duration_seconds": 10.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "Explain REST vs GraphQL.",
+    "user_response": "REST uses fixed endpoints for each resource and returns the full data structure. GraphQL lets clients specify exactly what data they need in a single request, avoiding over-fetching and under-fetching. REST is simpler to cache at the HTTP level while GraphQL requires more complex caching strategies.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.0,
+      "keyword_density_percentage": 68.0,
+      "grammatical_errors": 0,
+      "completeness_index": 7.5,
+      "depth_of_explanation": 7.0,
+      "relevance_to_question": 9.0,
+      "qualitative_feedback": "Good comparative answer. Adding mention of subscriptions, schema introspection, and versioning differences would strengthen the response."
+    },
+    "ml_final_score": 74.3,
+    "feedback": "Good answer. Mention GraphQL subscriptions and schema benefits for a more complete comparison.",
+    "response_duration_seconds": 50.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "What are SOLID principles?",
+    "user_response": "SOLID stands for Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion. Single Responsibility means a class should have one reason to change. Open/Closed means open for extension, closed for modification. Liskov Substitution means subclasses should be substitutable for their base classes without breaking behavior.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.0,
+      "keyword_density_percentage": 70.0,
+      "grammatical_errors": 0,
+      "completeness_index": 7.0,
+      "depth_of_explanation": 6.5,
+      "relevance_to_question": 9.0,
+      "qualitative_feedback": "Covers SRP, OCP, and LSP well. Interface Segregation and Dependency Inversion were not fully explained."
+    },
+    "ml_final_score": 71.2,
+    "feedback": "Good start. Fully explain Interface Segregation and Dependency Inversion with examples.",
+    "response_duration_seconds": 80.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "How would you optimize a slow React application?",
+    "user_response": "I'd start with React DevTools Profiler to identify expensive renders. Then apply React.memo for pure components, useMemo for expensive calculations, useCallback for stable function references, and code-splitting with React.lazy. For large lists, I'd use virtualization with react-window.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 85.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.5,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Outstanding answer covering tooling, memoization, code-splitting, and virtualization. Nearly complete."
+    },
+    "ml_final_score": 93.8,
+    "feedback": "Outstanding. One addition: bundle analysis tools like webpack-bundle-analyzer for asset optimization.",
+    "response_duration_seconds": 65.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "Explain overfitting and how to prevent it.",
+    "user_response": "Overfitting occurs when a model learns the training data too well, including noise, resulting in poor generalization. Prevention techniques include cross-validation, regularization (L1, L2), dropout in neural networks, early stopping, and increasing training data through augmentation.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 78.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 8.0,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Excellent answer. Could mention ensemble methods like bagging and random forests as structural solutions."
+    },
+    "ml_final_score": 87.6,
+    "feedback": "Strong answer. Mention ensemble methods (bagging, random forests) as additional prevention strategies.",
+    "response_duration_seconds": 55.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "Describe the purpose of Docker in modern software development.",
+    "user_response": "Docker allows developers to package applications with all dependencies into containers. This ensures consistent environments across development, testing, and production. Containers are lightweight compared to VMs since they share the host OS kernel.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.0,
+      "keyword_density_percentage": 65.0,
+      "grammatical_errors": 0,
+      "completeness_index": 7.0,
+      "depth_of_explanation": 6.5,
+      "relevance_to_question": 9.0,
+      "qualitative_feedback": "Good foundational answer. Missing discussion of Docker Compose, image registries, and orchestration context."
+    },
+    "ml_final_score": 69.4,
+    "feedback": "Good fundamentals. Add Docker Compose and orchestration (Kubernetes) context for depth.",
+    "response_duration_seconds": 40.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "What is database indexing and when would you avoid it?",
+    "user_response": "An index is a data structure (commonly B-tree) that speeds up read queries by allowing the database to find rows without a full table scan. You'd avoid indexes on columns with low cardinality, columns rarely used in queries, or on small tables where a full scan is faster. Too many indexes slow down write operations.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 80.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent balanced answer covering both benefits and trade-offs. Mention of cardinality and write overhead is exactly right."
+    },
+    "ml_final_score": 91.3,
+    "feedback": "Excellent answer. Could mention composite indexes and covering indexes for bonus depth.",
+    "response_duration_seconds": 60.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "What is the difference between supervised and unsupervised learning?",
+    "user_response": "Supervised learning trains on labeled data to predict outcomes — examples include classification and regression. Unsupervised learning finds patterns in unlabeled data — examples include clustering (K-Means) and dimensionality reduction (PCA). Semi-supervised learning uses a mix of labeled and unlabeled data.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 75.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 8.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Strong answer with concrete examples and bonus mention of semi-supervised. Could mention reinforcement learning to complete the ML taxonomy."
+    },
+    "ml_final_score": 86.2,
+    "feedback": "Strong. Mention reinforcement learning to complete the ML taxonomy.",
+    "response_duration_seconds": 45.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "Explain CSS specificity.",
+    "user_response": "CSS specificity determines which rule applies when multiple rules target the same element. It's calculated as a 4-part value: inline styles (1,0,0,0), IDs (0,1,0,0), classes/attributes (0,0,1,0), elements (0,0,0,1). The highest specificity wins, and !important overrides all.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 82.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Perfect explanation with correct specificity notation. Mention of !important is a good addition."
+    },
+    "ml_final_score": 92.0,
+    "feedback": "Perfect. Could also mention the cascade order (source order as tiebreaker) for completeness.",
+    "response_duration_seconds": 40.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "What is a deadlock in databases?",
+    "user_response": "A deadlock happens when two transactions are waiting for each other to release locks, creating a circular dependency. Neither can proceed. Database systems detect deadlocks using a wait-for graph and resolve them by aborting one transaction.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.5,
+      "keyword_density_percentage": 72.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.0,
+      "depth_of_explanation": 7.5,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Good answer. Could elaborate on deadlock prevention strategies like lock ordering and timeouts."
+    },
+    "ml_final_score": 79.8,
+    "feedback": "Good answer. Add prevention strategies: consistent lock ordering, lock timeouts, and MVCC.",
+    "response_duration_seconds": 35.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "How does garbage collection work in Python?",
+    "user_response": "Python primarily uses reference counting. Each object tracks how many references point to it; when it reaches zero, it's immediately deallocated. Python also has a cyclic garbage collector (gc module) to detect and clean up reference cycles which reference counting alone cannot handle.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 78.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent answer covering both reference counting and cyclic GC. Mention of gc module generations would be perfect."
+    },
+    "ml_final_score": 92.5,
+    "feedback": "Excellent. Add the generational collection (gen0/1/2) concept to the cyclic GC explanation.",
+    "response_duration_seconds": 50.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "What is the difference between localStorage and sessionStorage?",
+    "user_response": "Both are Web Storage APIs. localStorage persists data with no expiration until explicitly cleared, survives browser restarts, and is shared across tabs of the same origin. sessionStorage is cleared when the browser tab is closed and is isolated per tab.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 80.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Precise and accurate. Could mention size limits (~5MB each) and security considerations (XSS vulnerability)."
+    },
+    "ml_final_score": 91.0,
+    "feedback": "Excellent. Mention storage size limits and XSS security implications for a complete answer.",
+    "response_duration_seconds": 35.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "Explain microservices vs monolithic architecture.",
+    "user_response": "Monolithic apps have all components in one codebase, simpler to develop initially but harder to scale. Microservices split functionality into independently deployable services communicating via APIs. Microservices enable independent scaling, technology diversity, and better fault isolation, but add operational complexity with distributed systems challenges.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 8.5,
+      "keyword_density_percentage": 70.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.0,
+      "depth_of_explanation": 7.5,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Good balanced comparison. Could mention service discovery, API gateways, and distributed tracing as microservices-specific concerns."
+    },
+    "ml_final_score": 78.9,
+    "feedback": "Good comparison. Add API gateways, service discovery, and distributed tracing for depth.",
+    "response_duration_seconds": 60.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "What is gradient descent?",
+    "user_response": "Gradient descent is an optimization algorithm that minimizes a loss function by iteratively moving in the direction of the negative gradient. It calculates the gradient of the loss with respect to model parameters and updates them by a step size called the learning rate. Variants include SGD, mini-batch GD, Adam, and RMSprop.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 80.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent answer. Could mention learning rate scheduling and convergence challenges like saddle points."
+    },
+    "ml_final_score": 89.3,
+    "feedback": "Excellent answer. Mention learning rate scheduling and local minima/saddle point challenges.",
+    "response_duration_seconds": 55.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "What is a REST API and what are its constraints?",
+    "user_response": "REST stands for Representational State Transfer. It's an architectural style with 6 constraints: client-server separation, statelessness (no session state on server), cacheability, uniform interface, layered system, and optional code-on-demand. These constraints ensure scalability and interoperability.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 82.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.5,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Perfect answer listing all 6 REST constraints accurately. Excellent technical depth."
+    },
+    "ml_final_score": 94.1,
+    "feedback": "Near-perfect. Mention HATEOAS under uniform interface for a complete answer.",
+    "response_duration_seconds": 45.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "Explain the CAP theorem.",
+    "user_response": "CAP theorem states that a distributed system can only guarantee two of three: Consistency, Availability, and Partition Tolerance. Since network partitions are inevitable, systems must choose between CP (consistent during partitions, like MongoDB in strong mode) or AP (available during partitions, like Cassandra).",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 75.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent answer with concrete database examples. Could mention PACELC theorem as an extension."
+    },
+    "ml_final_score": 87.2,
+    "feedback": "Excellent. Mention PACELC theorem for a more modern treatment of the concept.",
+    "response_duration_seconds": 50.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "What is event bubbling in JavaScript?",
+    "user_response": "Event bubbling is when an event triggered on a child element propagates up through its ancestors in the DOM tree. For example, clicking a button also triggers click handlers on its parent div and the document. You can stop bubbling with event.stopPropagation().",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 75.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.0,
+      "depth_of_explanation": 8.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Good answer. Could contrast with event capturing phase and mention event delegation pattern."
+    },
+    "ml_final_score": 83.4,
+    "feedback": "Good answer. Contrast with capturing phase and mention event delegation as a practical use case.",
+    "response_duration_seconds": 30.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "What is the difference between correlation and causation?",
+    "user_response": "Correlation measures the statistical relationship between two variables — they tend to move together. Causation means one variable directly causes change in another. Correlation does not imply causation; ice cream sales and drowning rates are correlated (both increase in summer) but neither causes the other — temperature is a confounding variable.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 80.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.5,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent answer with a perfect illustrative example. Confounding variable mention is impressive."
+    },
+    "ml_final_score": 93.5,
+    "feedback": "Excellent. Mention A/B testing and randomized controlled trials as ways to establish causation.",
+    "response_duration_seconds": 50.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "How does HTTP/2 differ from HTTP/1.1?",
+    "user_response": "HTTP/2 introduces multiplexing, allowing multiple requests over a single TCP connection simultaneously. It uses header compression (HPACK), binary framing instead of text, and server push. HTTP/1.1 had head-of-line blocking where requests must be processed sequentially.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 78.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Strong answer covering all key improvements. Could mention HTTP/3 and QUIC as the next evolution."
+    },
+    "ml_final_score": 86.7,
+    "feedback": "Strong answer. Mention HTTP/3 over QUIC (UDP) as the latest evolution for bonus points.",
+    "response_duration_seconds": 45.0
+  },
+  {
+    "user_email": "carol@example.com",
+    "question_text": "What is TypeScript and why use it over JavaScript?",
+    "user_response": "TypeScript is a statically typed superset of JavaScript. It adds type annotations, interfaces, enums, and generics. Benefits include catching type errors at compile time, better IDE support with IntelliSense, and improved code documentation and maintainability, especially in large codebases.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 75.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.5,
+      "depth_of_explanation": 8.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Solid answer. Could mention structural typing, declaration files for third-party libraries, and type inference."
+    },
+    "ml_final_score": 84.9,
+    "feedback": "Solid answer. Mention structural typing and type inference to demonstrate deeper TS knowledge.",
+    "response_duration_seconds": 40.0
+  },
+  {
+    "user_email": "alice@example.com",
+    "question_text": "What are the different HTTP request methods and their purposes?",
+    "user_response": "GET retrieves resources, POST creates new resources, PUT replaces a resource entirely, PATCH partially updates, DELETE removes. HEAD returns headers only, OPTIONS describes allowed methods, and CONNECT establishes a tunnel.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 85.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.0,
+      "depth_of_explanation": 8.5,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Comprehensive and accurate. Could mention idempotency (GET, PUT, DELETE are idempotent; POST is not)."
+    },
+    "ml_final_score": 90.8,
+    "feedback": "Comprehensive. Add idempotency concept — a key REST API design consideration.",
+    "response_duration_seconds": 35.0
+  },
+  {
+    "user_email": "bob@example.com",
+    "question_text": "Explain K-Means clustering.",
+    "user_response": "K-Means partitions data into K clusters by minimizing intra-cluster variance. It initializes K centroids randomly, assigns each point to the nearest centroid, then recomputes centroids as cluster means. This repeats until convergence. Limitations include sensitivity to initialization, assuming spherical clusters, and needing to specify K.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.5,
+      "keyword_density_percentage": 82.0,
+      "grammatical_errors": 0,
+      "completeness_index": 9.5,
+      "depth_of_explanation": 9.0,
+      "relevance_to_question": 10.0,
+      "qualitative_feedback": "Excellent answer. K-Means++ initialization and elbow method for selecting K would complete this perfectly."
+    },
+    "ml_final_score": 93.1,
+    "feedback": "Excellent. Mention K-Means++ for better initialization and the elbow method for choosing K.",
+    "response_duration_seconds": 55.0
+  },
+  {
+    "user_email": "david@example.com",
+    "question_text": "What is a closure in Python?",
+    "user_response": "A closure is a function that remembers the variables from its enclosing scope even after that scope has finished executing. It's created when a nested function references a variable from the outer function. Useful for creating factory functions and decorators.",
+    "gemini_qualitative_scores": {
+      "semantic_accuracy_metric": 9.0,
+      "keyword_density_percentage": 72.0,
+      "grammatical_errors": 0,
+      "completeness_index": 8.0,
+      "depth_of_explanation": 7.5,
+      "relevance_to_question": 9.5,
+      "qualitative_feedback": "Good explanation. Could show a short code example mentally or mention the __closure__ attribute."
+    },
+    "ml_final_score": 80.3,
+    "feedback": "Good answer. Mention the `nonlocal` keyword and practical closure use cases like memoization.",
+    "response_duration_seconds": 40.0
+  }
+]

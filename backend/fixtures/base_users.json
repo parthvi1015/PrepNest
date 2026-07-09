@@ -1,0 +1,42 @@
+[
+  {
+    "full_name": "Alice Sharma",
+    "email": "alice@example.com",
+    "password": "Password@123",
+    "role": "student",
+    "target_job": "Software Engineer",
+    "target_company": "Google"
+  },
+  {
+    "full_name": "Bob Mehta",
+    "email": "bob@example.com",
+    "password": "Password@123",
+    "role": "student",
+    "target_job": "Data Scientist",
+    "target_company": "Amazon"
+  },
+  {
+    "full_name": "Carol Patel",
+    "email": "carol@example.com",
+    "password": "Password@123",
+    "role": "student",
+    "target_job": "Frontend Developer",
+    "target_company": "Meta"
+  },
+  {
+    "full_name": "David Iyer",
+    "email": "david@example.com",
+    "password": "Password@123",
+    "role": "student",
+    "target_job": "Backend Engineer",
+    "target_company": "Microsoft"
+  },
+  {
+    "full_name": "PrepNest Admin",
+    "email": "admin@prepnest.com",
+    "password": "Admin@SecurePass1",
+    "role": "admin",
+    "target_job": null,
+    "target_company": null
+  }
+]
