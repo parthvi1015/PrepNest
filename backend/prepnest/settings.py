@@ -146,3 +146,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Password validation (still useful for utility; not used for MongoEngine users)
 # ---------------------------------------------------------------------------
 AUTH_PASSWORD_VALIDATORS = []
+
+# ---------------------------------------------------------------------------
+# File upload limits
+# ---------------------------------------------------------------------------
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10 MB

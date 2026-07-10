@@ -1,3 +1,7 @@
-"""Resume app URL stub — populated in Phase 2."""
 from django.urls import path
-urlpatterns = []
+from .views import ResumeUploadView, ResumeLatestView
+
+urlpatterns = [
+    path('upload/', ResumeUploadView.as_view(), name='resume-upload'),
+    path('latest/', ResumeLatestView.as_view(), name='resume-latest'),
+]

@@ -9,18 +9,17 @@ from apps.authentication.models import User
 
 class Resume(me.Document):
     """Stores uploaded resume metadata and all AI/ML extracted data."""
-    user_id = me.ReferenceField(User, required=True)
+    user_id = me.ReferenceField(User, required=True, unique=True)
     file_path = me.StringField(required=True)
     file_name = me.StringField()
     file_type = me.StringField(choices=["pdf", "docx"])
     raw_text = me.StringField()               # Extracted raw text from the file
-    target_job = me.StringField()
-    target_company = me.StringField()
+    job_description = me.StringField(required=True)
 
-    # Gemini extraction output (Phase 2 — populated later)
+    # Gemini extraction output (Phase 2)
     parsed_data = me.DictField()              # Full ParsedResumeSchema dict
 
-    # ML/ATS computed fields (Phase 2 — populated later)
+    # ML/ATS computed fields (Phase 2)
     ats_score = me.FloatField()               # 0-100
     ats_category = me.StringField(
         choices=["Low Match", "Moderate Match", "Strong Match"]
