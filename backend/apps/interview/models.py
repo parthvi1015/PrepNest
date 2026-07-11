@@ -23,6 +23,7 @@ class Interview(me.Document):
     # Generated questions — list of dicts with keys:
     # {question_text, category, difficulty, expected_topics}
     questions = me.ListField(me.DictField())
+    reasoning = me.StringField()
     started_at = me.DateTimeField(default=datetime.utcnow)
     completed_at = me.DateTimeField()
 

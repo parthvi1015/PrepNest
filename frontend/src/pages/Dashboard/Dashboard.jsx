@@ -71,9 +71,58 @@ export default function Dashboard() {
           </div>
         </Link>
 
+        {/* Active: Interview Engine */}
+        <Link to="/interview" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="card" style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'between',
+            height: '100%',
+            position: 'relative',
+            overflow: 'hidden',
+            border: '1px solid var(--color-primary-light)',
+            boxShadow: 'var(--shadow-md)',
+            cursor: 'pointer',
+            transition: 'transform var(--transition), box-shadow var(--transition)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-4px)';
+            e.currentTarget.style.boxShadow = 'var(--shadow-lg)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+          }}
+          >
+            <div style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+            }} className="badge badge-primary">
+              Active
+            </div>
+            
+            <div style={{ fontSize: '2.25rem', marginBottom: '12px' }}>🎙️</div>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '6px', fontWeight: 600 }}>Interview Engine</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+              Mock HR, technical, and voice interview sessions tailored to your targets.
+            </p>
+            <span style={{ 
+              marginTop: 'auto', 
+              fontSize: '0.85rem', 
+              fontWeight: 600, 
+              color: 'var(--color-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}>
+              Go to Interview Setup →
+            </span>
+          </div>
+        </Link>
+
         {/* Maintenance / Coming Soon modules */}
         {[
-          { title: 'Interview Engine', icon: '🎙️', desc: 'Mock HR, technical, and voice interview sessions tailored to your targets.' },
           { title: 'Analytics', icon: '📊', desc: 'Deep-dive radar grids, success tracking, and peer ranking dashboards.' },
           { title: 'Skill Gap', icon: '🎯', desc: 'Personalized curriculum recommendation engine driven by KNN clustering.' },
         ].map((item) => (
