@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -54,7 +54,16 @@ export default function Sidebar() {
       flexShrink: 0,
     }}>
       {/* Logo */}
-      <div style={{ marginBottom: '2rem', paddingLeft: '6px' }}>
+      <Link
+        to="/dashboard"
+        style={{
+          marginBottom: '2rem',
+          paddingLeft: '6px',
+          textDecoration: 'none',
+          display: 'block',
+          cursor: 'pointer',
+        }}
+      >
         <span style={{
           fontFamily: 'Outfit, sans-serif',
           fontWeight: 800,
@@ -67,7 +76,7 @@ export default function Sidebar() {
         <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: 2 }}>
           Interview Platform
         </div>
-      </div>
+      </Link>
 
       {/* Nav links */}
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>

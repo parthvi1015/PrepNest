@@ -17,6 +17,7 @@ import Dashboard     from './pages/Dashboard/Dashboard';
 import ResumeAnalyzer from './pages/Resume/ResumeAnalyzer';
 import InterviewSetup from './pages/Interview/InterviewSetup';
 import ActiveSession  from './pages/Interview/ActiveSession';
+import InterviewResults from './pages/Interview/InterviewResults';
 import Analytics     from './pages/Analytics/Analytics';
 import AdminPanel    from './pages/Admin/AdminPanel';
 
@@ -50,12 +51,13 @@ export default function App() {
               </ProtectedRoute>
             }>
               <Route index element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard"     element={<Dashboard />} />
-              <Route path="/resume"        element={<ResumeAnalyzer />} />
-              <Route path="/interview"     element={<InterviewSetup />} />
-              <Route path="/interview/:id" element={<ActiveSession />} />
-              <Route path="/analytics"     element={<Analytics />} />
-              <Route path="/admin"         element={
+              <Route path="/dashboard"         element={<Dashboard />} />
+              <Route path="/resume"            element={<ResumeAnalyzer />} />
+              <Route path="/interview"         element={<InterviewSetup />} />
+              <Route path="/interview/:id"         element={<ActiveSession />} />
+              <Route path="/interview/:id/results" element={<InterviewResults />} />
+              <Route path="/analytics"         element={<Analytics />} />
+              <Route path="/admin"             element={
                 <AdminRoute><AdminPanel /></AdminRoute>
               } />
             </Route>

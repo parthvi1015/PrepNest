@@ -8,7 +8,8 @@ import {
   regenerateQuestions,
   completeInterview
 } from '../../services/interviewService';
-import { submitAnswer, getInterviewResults } from '../../services/evaluationService';
+import { submitAnswer, batchSubmitAnswers, submitVoiceAnswer } from '../../services/evaluationService';
+import useAudioRecorder from '../../hooks/useAudioRecorder';
 import './interview.css';
 
 export default function ActiveSession() {
@@ -28,10 +29,21 @@ export default function ActiveSession() {
   const [scoredResults, setScoredResults] = useState({}); // {questionIndex: resultData}
   const questionStartTime = useRef(Date.now());
 
-  // Results dashboard state (for completed interviews)
-  const [results, setResults] = useState(null);
-  const [resultsLoading, setResultsLoading] = useState(false);
-  const [expandedAnswer, setExpandedAnswer] = useState(null);
+  // Audio recording hook for voice interviews
+  const {
+    isRecording,
+    isPaused,
+    recordingDuration,
+    audioBlob,
+    audioUrl,
+    permissionDenied,
+    error: micError,
+    startRecording,
+    stopRecording,
+    pauseRecording,
+    resumeRecording,
+    resetRecording,
+  } = useAudioRecorder();
 
   useEffect(() => {
     getInterviewDetail(id)
@@ -43,9 +55,9 @@ export default function ActiveSession() {
         });
         setAnswers(initialAnswers);
 
-        // If interview is completed, fetch results
+        // If interview is completed, redirect to standalone results page
         if (res.data.status === 'completed') {
-          fetchResults();
+          navigate(`/interview/${id}/results`, { replace: true });
         }
       })
       .catch((err) => {
@@ -58,21 +70,11 @@ export default function ActiveSession() {
       });
   }, [id, navigate, toast]);
 
-  // Reset timer when question changes
+  // Reset timer and audio recorder when question changes
   useEffect(() => {
     questionStartTime.current = Date.now();
-  }, [currentIndex]);
-
-  const fetchResults = () => {
-    setResultsLoading(true);
-    getInterviewResults(id)
-      .then((res) => setResults(res.data))
-      .catch((err) => {
-        console.error(err);
-        toast('Failed to load evaluation results.', 'error');
-      })
-      .finally(() => setResultsLoading(false));
-  };
+    resetRecording();
+  }, [currentIndex, resetRecording]);
 
   const handleSubmitAnswer = async () => {
     const currentAnswer = answers[currentIndex] || '';
@@ -109,28 +111,84 @@ export default function ActiveSession() {
     }
   };
 
+  const handleVoiceSubmit = async () => {
+    if (!audioBlob) {
+      toast('Please record your spoken response first.', 'warning');
+      return false;
+    }
+
+    setSubmitting(true);
+    const formData = new FormData();
+    formData.append('interview_id', id);
+    formData.append('question_index', currentIndex);
+    formData.append('audio_file', audioBlob, `q${currentIndex}.webm`);
+    formData.append('response_duration_seconds', recordingDuration);
+
+    try {
+      const res = await submitVoiceAnswer(formData);
+      setScoredResults((prev) => ({
+        ...prev,
+        [currentIndex]: res.data,
+      }));
+      toast(`Voice Score: ${res.data.ml_final_score}/100`, 'success');
+      return true;
+    } catch (err) {
+      console.error(err);
+      const errMsg = err.response?.data?.error || err.response?.data?.detail || 'Voice evaluation failed.';
+      toast(errMsg, 'error');
+      return false;
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleNext = async () => {
     // Submit current answer first if not already scored
-    if (!scoredResults[currentIndex] && (answers[currentIndex] || '').trim().length >= 10) {
-      const success = await handleSubmitAnswer();
-      if (!success) return;
+    if (!scoredResults[currentIndex]) {
+      if (interview.interview_type === 'voice' && audioBlob) {
+        const success = await handleVoiceSubmit();
+        if (!success) return;
+      } else if (interview.interview_type === 'text' && (answers[currentIndex] || '').trim().length >= 10) {
+        const success = await handleSubmitAnswer();
+        if (!success) return;
+      }
     }
     setCurrentIndex((prev) => Math.min(interview.questions.length - 1, prev + 1));
   };
 
   const handleFinish = async () => {
-    // Submit current answer if not yet scored
-    if (!scoredResults[currentIndex] && (answers[currentIndex] || '').trim().length >= 10) {
-      const success = await handleSubmitAnswer();
-      if (!success) return;
+    if (!scoredResults[currentIndex] && interview.interview_type === 'voice' && audioBlob) {
+      await handleVoiceSubmit();
     }
 
     setCompleting(true);
     try {
-      const res = await completeInterview(id);
-      setInterview(res.data);
-      fetchResults();
-      toast('Interview completed and scored!', 'success');
+      if (interview.interview_type === 'text') {
+        // Find any unscored answers with valid responses
+        const batchAnswers = [];
+        Object.entries(answers).forEach(([idxStr, text]) => {
+          const idx = parseInt(idxStr, 10);
+          if (!scoredResults[idx] && text && text.trim().length >= 10) {
+            batchAnswers.push({
+              question_index: idx,
+              user_response: text,
+              response_duration_seconds: 60.0,
+            });
+          }
+        });
+
+        if (batchAnswers.length > 0) {
+          toast(`Scoring ${batchAnswers.length} pending answer(s)...`, 'info');
+          await batchSubmitAnswers({
+            interview_id: id,
+            answers: batchAnswers,
+          });
+        }
+      }
+
+      await completeInterview(id);
+      toast('Interview completed!', 'success');
+      navigate(`/interview/${id}/results`);
     } catch (err) {
       console.error(err);
       toast('Failed to complete interview.', 'error');
@@ -149,6 +207,7 @@ export default function ActiveSession() {
       const newAnswers = {};
       res.data.questions.forEach((_, idx) => { newAnswers[idx] = ''; });
       setAnswers(newAnswers);
+      resetRecording();
       toast('Questions regenerated!', 'success');
     } catch (err) {
       console.error(err);
@@ -196,152 +255,6 @@ export default function ActiveSession() {
   const currentScore = scoredResults[currentIndex];
 
   // =====================================================
-  // COMPLETED INTERVIEW → RESULTS DASHBOARD
-  // =====================================================
-  if (status === 'completed') {
-    if (resultsLoading) {
-      return (
-        <div className="page-wrapper" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-          <Loader />
-        </div>
-      );
-    }
-
-    return (
-      <div className="page-wrapper animate-fade-in">
-        <div className="active-session-container" style={{ maxWidth: '900px' }}>
-          {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', marginBottom: '4px' }}>
-                Interview Results
-              </h2>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
-                {role_target} at <strong>{company_target}</strong> • <span style={{ textTransform: 'capitalize' }}>{difficulty}</span>
-              </p>
-            </div>
-            <Button onClick={() => navigate('/interview')} variant="secondary">
-              ← Back to Interviews
-            </Button>
-          </div>
-
-          {/* Aggregate Score Card */}
-          {results && (
-            <div className="card results-summary-card" style={{ marginBottom: '2rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
-                {/* Score circle */}
-                <div className="score-circle-container">
-                  <svg viewBox="0 0 120 120" width="120" height="120">
-                    <circle cx="60" cy="60" r="52" fill="none" stroke="var(--color-border)" strokeWidth="8" />
-                    <circle
-                      cx="60" cy="60" r="52" fill="none"
-                      stroke={getScoreColor(results.average_score)}
-                      strokeWidth="8"
-                      strokeDasharray={`${(results.average_score / 100) * 327} 327`}
-                      strokeLinecap="round"
-                      transform="rotate(-90 60 60)"
-                      style={{ transition: 'stroke-dasharray 0.6s ease' }}
-                    />
-                    <text x="60" y="55" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--color-text-primary)" fontFamily="Outfit, sans-serif">
-                      {results.average_score}
-                    </text>
-                    <text x="60" y="75" textAnchor="middle" fontSize="11" fill="var(--color-text-muted)">
-                      out of 100
-                    </text>
-                  </svg>
-                </div>
-                {/* Stats */}
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', marginBottom: '12px' }}>Overall Performance</h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                      Questions Answered: <strong style={{ color: 'var(--color-text-primary)' }}>{results.total_answered}/{results.total_questions}</strong>
-                    </div>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)' }}>
-                      Average Score: <strong style={{ color: getScoreColor(results.average_score) }}>{results.average_score}/100</strong>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Per-question answer cards */}
-          {results && results.answers && results.answers.map((ans, idx) => (
-            <div key={ans.id || idx} className="card result-answer-card" style={{ marginBottom: '1rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', gap: '6px', marginBottom: '6px', flexWrap: 'wrap' }}>
-                    <span className="badge badge-primary">Q{ans.question_index + 1}</span>
-                  </div>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--color-text-primary)', lineHeight: 1.4 }}>
-                    {ans.question_text}
-                  </p>
-                </div>
-                <div style={{ textAlign: 'right', minWidth: '70px' }}>
-                  <div style={{ fontSize: '1.5rem', fontWeight: 700, color: getScoreColor(ans.ml_final_score), fontFamily: 'Outfit, sans-serif' }}>
-                    {ans.ml_final_score}
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>/100</div>
-                </div>
-              </div>
-
-              {/* Score bar */}
-              <div className="score-bar-track">
-                <div
-                  className="score-bar-fill"
-                  style={{ width: `${ans.ml_final_score}%`, backgroundColor: getScoreColor(ans.ml_final_score) }}
-                />
-              </div>
-
-              {/* Feedback */}
-              <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginTop: '10px', lineHeight: 1.5 }}>
-                💡 {ans.feedback}
-              </p>
-
-              {/* Expand/Collapse detail */}
-              <button
-                className="expand-detail-btn"
-                onClick={() => setExpandedAnswer(expandedAnswer === idx ? null : idx)}
-              >
-                {expandedAnswer === idx ? '▲ Hide Details' : '▼ View Feature Breakdown'}
-              </button>
-
-              {expandedAnswer === idx && ans.gemini_qualitative_scores && (
-                <div className="feature-grid animate-fade-in">
-                  {Object.entries(ans.gemini_qualitative_scores).map(([key, value]) => (
-                    <div key={key} className="feature-item">
-                      <span className="feature-label">{key.replace(/_/g, ' ')}</span>
-                      <span className="feature-value" style={{ color: typeof value === 'number' && value >= 7 ? 'var(--color-success)' : 'var(--color-text-primary)' }}>
-                        {typeof value === 'number' ? value.toFixed(1) : value}
-                      </span>
-                    </div>
-                  ))}
-                  <div className="feature-item">
-                    <span className="feature-label">response duration</span>
-                    <span className="feature-value">{ans.response_duration_seconds}s</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-
-          {/* No results yet */}
-          {results && (!results.answers || results.answers.length === 0) && (
-            <div className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-              <span style={{ fontSize: '3rem' }}>📝</span>
-              <h4 style={{ fontFamily: 'Outfit, sans-serif', marginTop: '1rem' }}>No Scored Answers</h4>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginTop: '4px' }}>
-                This interview was completed without submitting answers for evaluation.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // =====================================================
   // IN-PROGRESS INTERVIEW → ACTIVE SESSION
   // =====================================================
   return (
@@ -352,7 +265,7 @@ export default function ActiveSession() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
           <div>
             <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', marginBottom: '4px' }}>
-              {role_target} Mock Interview
+              {role_target} {interview.interview_type === 'voice' ? '🎙️ Voice' : '💬 Text'} Mock Interview
             </h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
               Tailored for <strong>{company_target}</strong> • Difficulty: <span style={{ textTransform: 'capitalize' }}>{difficulty}</span>
@@ -362,7 +275,7 @@ export default function ActiveSession() {
             <Button
               onClick={handleRegenerate}
               variant="secondary"
-              disabled={regenerating || completing || submitting}
+              disabled={regenerating || completing || submitting || isRecording}
               style={{ padding: '8px 16px', fontSize: '0.8rem' }}
             >
               {regenerating ? 'Regenerating...' : '🔄 Regenerate Set'}
@@ -411,25 +324,139 @@ export default function ActiveSession() {
           )}
         </div>
 
-        {/* Answer text area */}
-        <div className="answer-input-container">
-          <textarea
-            className="answer-textarea"
-            placeholder="Type your answer here... Be detailed and structure your thoughts."
-            value={answers[currentIndex] || ''}
-            onChange={handleTextChange}
-            disabled={completing || submitting}
-          />
-          <div className="answer-meta">
-            <span>Minimum suggested: 100 characters</span>
-            <span>{(answers[currentIndex] || '').length} characters</span>
-          </div>
-        </div>
+        {/* Answer Input Panel: Voice or Text */}
+        {interview.interview_type === 'voice' ? (
+          <div className="card voice-panel animate-fade-in" style={{ marginBottom: '1.5rem', textAlign: 'center', padding: '2rem 1.5rem' }}>
+            {permissionDenied || micError ? (
+              <div className="mic-banner-error">
+                <div style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '6px' }}>⚠️ Microphone Access Blocked</div>
+                <p style={{ fontSize: '0.88rem', margin: '0 0 12px 0', opacity: 0.9 }}>
+                  {micError || 'Microphone access is denied in your browser settings.'}
+                </p>
+                <div className="mic-banner-instructions">
+                  <strong>How to enable your microphone:</strong>
+                  <ol style={{ textAlign: 'left', marginTop: '6px', marginBottom: 0, paddingLeft: '1.25rem', fontSize: '0.85rem' }}>
+                    <li>Click the lock / tune icon 🔒 in your browser address bar.</li>
+                    <li>Toggle <strong>Microphone</strong> permission to <strong>Allow</strong>.</li>
+                    <li>Reload the page to start your voice recording.</li>
+                  </ol>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div style={{ fontSize: '0.95rem', color: 'var(--color-text-primary)', marginBottom: '1rem', fontWeight: 600 }}>
+                  {isRecording
+                    ? (isPaused ? '⏸️ Recording Paused' : '🔴 Recording Live Audio...')
+                    : audioBlob
+                    ? '✅ Audio Answer Recorded — Preview below & submit for AI evaluation'
+                    : '🎙️ Click the microphone button to record your answer'}
+                </div>
 
-        {/* Inline score feedback (after submission) */}
+                {/* Live Waveform Equalizer */}
+                {isRecording && !isPaused && (
+                  <div className="waveform-container">
+                    <div className="waveform-bar"></div>
+                    <div className="waveform-bar"></div>
+                    <div className="waveform-bar"></div>
+                    <div className="waveform-bar"></div>
+                    <div className="waveform-bar"></div>
+                  </div>
+                )}
+
+                {/* Duration Timer */}
+                <div className="recording-timer">
+                  {Math.floor(recordingDuration / 60)}:{String(recordingDuration % 60).padStart(2, '0')}
+                </div>
+
+                {/* Primary Mic Toggle Action */}
+                {!audioBlob && (
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', alignItems: 'center', margin: '1rem 0' }}>
+                    {!isRecording ? (
+                      <button
+                        className="mic-button"
+                        onClick={startRecording}
+                        disabled={submitting || completing}
+                        title="Start Voice Recording"
+                      >
+                        🎙️
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          className="mic-button recording"
+                          onClick={stopRecording}
+                          title="Stop Recording"
+                        >
+                          ⏹️
+                        </button>
+                        <button
+                          className="control-btn"
+                          onClick={isPaused ? resumeRecording : pauseRecording}
+                          style={{ padding: '10px 18px', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)', background: 'var(--color-surface)', fontSize: '0.9rem', cursor: 'pointer' }}
+                        >
+                          {isPaused ? '▶️ Resume' : '⏸️ Pause'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Audio Preview & Retake Option */}
+                {audioUrl && (
+                  <div className="audio-preview-box animate-fade-in">
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text-secondary)', marginBottom: '8px' }}>
+                      🎵 Playback Recording ({recordingDuration}s)
+                    </div>
+                    <audio src={audioUrl} controls style={{ width: '100%', maxWidth: '420px', marginBottom: '10px' }} />
+                    <div>
+                      <button
+                        onClick={resetRecording}
+                        disabled={submitting || completing}
+                        style={{ background: 'transparent', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', padding: '6px 14px', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontSize: '0.8rem' }}
+                      >
+                        🔄 Re-record Answer
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Voice Submit Button */}
+                {audioBlob && !currentScore && (
+                  <div style={{ marginTop: '1.25rem' }}>
+                    <Button
+                      onClick={handleVoiceSubmit}
+                      disabled={submitting || completing}
+                      variant="primary"
+                      style={{ backgroundColor: 'var(--color-accent)', border: 'none', padding: '10px 24px' }}
+                    >
+                      {submitting ? '⏳ Processing Multimodal AI Voice...' : '🎙️ Submit & Score Voice Answer'}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Standard Text Answer Area */
+          <div className="answer-input-container">
+            <textarea
+              className="answer-textarea"
+              placeholder="Type your answer here... Be detailed and structure your thoughts."
+              value={answers[currentIndex] || ''}
+              onChange={handleTextChange}
+              disabled={completing || submitting}
+            />
+            <div className="answer-meta">
+              <span>Minimum suggested: 100 characters</span>
+              <span>{(answers[currentIndex] || '').length} characters</span>
+            </div>
+          </div>
+        )}
+
+        {/* Inline Score Feedback (after submission) */}
         {currentScore && (
           <div className="card inline-score-card animate-fade-in" style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '12px' }}>
               <div style={{ fontSize: '2rem', fontWeight: 700, color: getScoreColor(currentScore.ml_final_score), fontFamily: 'Outfit, sans-serif' }}>
                 {currentScore.ml_final_score}
               </div>
@@ -437,11 +464,31 @@ export default function ActiveSession() {
                 <div className="score-bar-track" style={{ marginBottom: '6px' }}>
                   <div className="score-bar-fill" style={{ width: `${currentScore.ml_final_score}%`, backgroundColor: getScoreColor(currentScore.ml_final_score) }} />
                 </div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.4, margin: 0 }}>
                   💡 {currentScore.feedback}
                 </p>
               </div>
             </div>
+
+            {/* Display AI transcript & voice features for voice responses */}
+            {interview.interview_type === 'voice' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+                {currentScore.user_response && (
+                  <div style={{ background: 'var(--color-bg)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', fontSize: '0.85rem', color: 'var(--color-text-primary)' }}>
+                    <strong style={{ color: 'var(--color-primary)' }}>🎙️ Verbatim Transcript:</strong> "{currentScore.user_response}"
+                  </div>
+                )}
+                {currentScore.gemini_qualitative_scores && (
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', fontSize: '0.78rem' }}>
+                    {Object.entries(currentScore.gemini_qualitative_scores).map(([k, v]) => (
+                      <span key={k} style={{ background: 'var(--color-surface-alt)', border: '1px solid var(--color-border)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: 'var(--color-text-secondary)' }}>
+                        <strong style={{ color: 'var(--color-text-primary)' }}>{k.replace(/_/g, ' ')}:</strong> {typeof v === 'number' ? v.toFixed(1) : v}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -449,15 +496,15 @@ export default function ActiveSession() {
         <div className="interview-nav-row">
           <Button
             onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-            disabled={currentIndex === 0 || completing || submitting}
+            disabled={currentIndex === 0 || completing || submitting || isRecording}
             variant="secondary"
           >
             ⬅️ Previous
           </Button>
 
           <div style={{ display: 'flex', gap: '8px' }}>
-            {/* Submit button (if not yet scored for this question) */}
-            {!currentScore && (
+            {/* Submit button for Text interview */}
+            {interview.interview_type === 'text' && !currentScore && (
               <Button
                 onClick={handleSubmitAnswer}
                 disabled={submitting || completing || (answers[currentIndex] || '').trim().length < 10}
@@ -471,7 +518,7 @@ export default function ActiveSession() {
             {currentIndex < questions.length - 1 ? (
               <Button
                 onClick={handleNext}
-                disabled={completing || submitting}
+                disabled={completing || submitting || isRecording}
                 variant="primary"
               >
                 Next Question ➡️
@@ -479,7 +526,7 @@ export default function ActiveSession() {
             ) : (
               <Button
                 onClick={handleFinish}
-                disabled={completing || submitting}
+                disabled={completing || submitting || isRecording}
                 variant="success"
                 style={{
                   backgroundColor: 'var(--color-success)',

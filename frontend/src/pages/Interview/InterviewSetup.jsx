@@ -75,8 +75,8 @@ export default function InterviewSetup() {
       return;
     }
 
-    if (interviewType !== 'text') {
-      toast(`${interviewType.charAt(0).toUpperCase() + interviewType.slice(1)} interviews are launching in a future phase. For now, please use Text mode.`, 'warning');
+    if (interviewType === 'coding') {
+      toast('Coding interviews are launching in a future phase. Please use Text or Voice mode.', 'warning');
       return;
     }
 
@@ -228,7 +228,7 @@ export default function InterviewSetup() {
                 >
                   <span className="icon">🎙️</span>
                   <span className="title">Voice</span>
-                  <span className="desc">Audio blobs (Phase 5)</span>
+                  <span className="desc">Speak your answers</span>
                 </div>
                 <div
                   className={`type-select-card ${interviewType === 'coding' ? 'active' : ''}`}

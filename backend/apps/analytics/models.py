@@ -63,3 +63,25 @@ class LearningResource(me.Document):
         "collection": "learning_resources",
         "indexes": ["skill_tags"],
     }
+
+
+class SkillGapReport(me.Document):
+    """
+    Persisted Skill Gap evaluation report for a user.
+    Generated on demand or per interview completion.
+    """
+    user_id = me.ReferenceField(User, required=True)
+    weak_categories = me.DictField()       # {category: {avg_score, is_weak}}
+    strong_categories = me.DictField()     # {category: {avg_score, is_weak}}
+    at_risk = me.BooleanField(default=False)
+    risk_confidence = me.FloatField(default=0.0)
+    gemini_weak_tags = me.ListField(me.StringField())
+    gemini_strong_tags = me.ListField(me.StringField())
+    gemini_focus_areas = me.ListField(me.StringField())
+    generated_at = me.DateTimeField(default=datetime.utcnow)
+
+    meta = {
+        "collection": "skill_gap_reports",
+        "indexes": ["user_id", "generated_at"],
+    }
+

@@ -2,19 +2,26 @@
 API views for the Evaluation app.
 Handles answer submission with Gemini + ML scoring, and results retrieval.
 """
+import os
+from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import MultiPartParser, FormParser
 
 from apps.evaluation.models import Answer
 from apps.interview.models import Interview
 from apps.evaluation.serializers import (
     AnswerSubmitSerializer,
+    BatchAnswerSubmitSerializer,
+    VoiceAnswerSubmitSerializer,
     AnswerResponseSerializer,
     AnswerListSerializer
 )
 from apps.evaluation.gemini_service import evaluate_answer_with_gemini
+from apps.evaluation.audio_handler import validate_audio_file, evaluate_voice_with_gemini
 from apps.evaluation.ml_pipeline import compute_final_score
 
 
@@ -128,6 +135,228 @@ class AnswerSubmitView(APIView):
 
         response_serializer = AnswerResponseSerializer(answer)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class BatchSubmitView(APIView):
+    """
+    POST /api/evaluation/batch-submit/
+    Submit multiple text answers for evaluation in a single request.
+    Loops through answers, calls Gemini + ML pipeline for each, and saves Answer docs.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = BatchAnswerSubmitSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        interview_id = serializer.validated_data['interview_id']
+        answers_data = serializer.validated_data['answers']
+        user = request.user
+
+        try:
+            interview = Interview.objects(id=interview_id, user_id=user).first()
+            if not interview:
+                return Response(
+                    {"detail": "Interview session not found."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+        except Exception as e:
+            return Response(
+                {"error": f"Invalid interview ID: {str(e)}"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        questions = interview.questions or []
+        scored_answers = []
+
+        for item in answers_data:
+            q_idx = item['question_index']
+            u_resp = item['user_response']
+            duration = item.get('response_duration_seconds', 0.0)
+
+            if q_idx >= len(questions):
+                continue
+
+            question = questions[q_idx]
+            q_text = question.get('question_text', '')
+            expected_topics = question.get('expected_topics', [])
+
+            existing = Answer.objects(
+                interview_id=interview,
+                user_id=user,
+                question_index=q_idx
+            ).first()
+
+            try:
+                gemini_features = evaluate_answer_with_gemini(
+                    question_text=q_text,
+                    expected_topics=expected_topics,
+                    user_response=u_resp
+                )
+                ml_score = compute_final_score(gemini_features, duration)
+                feedback = gemini_features.pop('qualitative_feedback', '')
+
+                if existing:
+                    existing.user_response = u_resp
+                    existing.gemini_qualitative_scores = gemini_features
+                    existing.ml_final_score = ml_score
+                    existing.feedback = feedback
+                    existing.response_duration_seconds = duration
+                    existing.save()
+                    scored_answers.append(existing)
+                else:
+                    ans = Answer(
+                        interview_id=interview,
+                        user_id=user,
+                        question_text=q_text,
+                        question_index=q_idx,
+                        user_response=u_resp,
+                        gemini_qualitative_scores=gemini_features,
+                        ml_final_score=ml_score,
+                        feedback=feedback,
+                        response_duration_seconds=duration,
+                    )
+                    ans.save()
+                    scored_answers.append(ans)
+            except Exception as e:
+                # Log or handle individual item error gracefully
+                continue
+
+        response_serializer = AnswerResponseSerializer(scored_answers, many=True)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class VoiceAnswerSubmitView(APIView):
+    """
+    POST /api/evaluation/voice-submit/
+    Upload an audio recording of a candidate's spoken response.
+    Saves audio file, calls Gemini multimodal processing for transcription + qualitative feedback,
+    calculates composite voice score, and saves the Answer document.
+    """
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        serializer = VoiceAnswerSubmitSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        interview_id = serializer.validated_data['interview_id']
+        question_index = serializer.validated_data['question_index']
+        audio_file = serializer.validated_data['audio_file']
+        response_duration = serializer.validated_data.get('response_duration_seconds', 0.0)
+        user = request.user
+
+        # 1. Validate audio file
+        try:
+            validate_audio_file(audio_file)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 2. Verify interview exists and belongs to user
+        try:
+            interview = Interview.objects(id=interview_id, user_id=user).first()
+            if not interview:
+                return Response(
+                    {"detail": "Interview session not found."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+        except Exception as e:
+            return Response(
+                {"error": f"Invalid interview ID: {str(e)}"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # 3. Extract question context
+        questions = interview.questions or []
+        if question_index >= len(questions):
+            return Response(
+                {"error": f"Question index {question_index} out of range (0-{len(questions) - 1})."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        question = questions[question_index]
+        question_text = question.get('question_text', '')
+        expected_topics = question.get('expected_topics', [])
+
+        # 4. Save audio file to storage
+        ext = audio_file.name.split('.')[-1] if '.' in audio_file.name else 'webm'
+        rel_path = f"voice_answers/{user.id}/{interview.id}/q{question_index}.{ext}"
+        saved_file_path = default_storage.save(rel_path, ContentFile(audio_file.read()))
+
+        # 5. Gemini multimodal processing (Audio -> Structured Voice Evaluation)
+        try:
+            # Re-read audio bytes for Gemini
+            audio_file.seek(0)
+            audio_bytes = audio_file.read()
+            mime_type = getattr(audio_file, 'content_type', 'audio/webm')
+
+            gemini_result = evaluate_voice_with_gemini(
+                audio_bytes=audio_bytes,
+                mime_type=mime_type,
+                question_text=question_text,
+                expected_topics=expected_topics
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"AI voice evaluation failed: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        # 6. Process scores & transcript
+        transcript = gemini_result.pop('transcript', '')
+        feedback = gemini_result.pop('qualitative_feedback', '')
+
+        # Calculate composite voice score out of 100
+        clarity = float(gemini_result.get('clarity_score', 7.0))
+        confidence = float(gemini_result.get('confidence_score', 7.0))
+        relevance = float(gemini_result.get('content_relevance', 7.0))
+
+        composite_score = round(((clarity * 0.35) + (confidence * 0.25) + (relevance * 0.40)) * 10, 1)
+        composite_score = min(100.0, max(0.0, composite_score))
+
+        # 7. Save or update Answer document
+        existing = Answer.objects(
+            interview_id=interview,
+            user_id=user,
+            question_index=question_index
+        ).first()
+
+        try:
+            if existing:
+                existing.user_response = transcript
+                existing.audio_file_path = saved_file_path
+                existing.gemini_qualitative_scores = gemini_result
+                existing.ml_final_score = composite_score
+                existing.feedback = feedback
+                existing.response_duration_seconds = response_duration
+                existing.save()
+                answer = existing
+            else:
+                answer = Answer(
+                    interview_id=interview,
+                    user_id=user,
+                    question_text=question_text,
+                    question_index=question_index,
+                    user_response=transcript,
+                    audio_file_path=saved_file_path,
+                    gemini_qualitative_scores=gemini_result,
+                    ml_final_score=composite_score,
+                    feedback=feedback,
+                    response_duration_seconds=response_duration,
+                )
+                answer.save()
+        except Exception as e:
+            return Response(
+                {"error": f"Failed to save voice evaluation result: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        response_serializer = AnswerResponseSerializer(answer)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
 
 
 class InterviewResultsView(APIView):

@@ -121,47 +121,57 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        {/* Maintenance / Coming Soon modules */}
-        {[
-          { title: 'Analytics', icon: '📊', desc: 'Deep-dive radar grids, success tracking, and peer ranking dashboards.' },
-          { title: 'Skill Gap', icon: '🎯', desc: 'Personalized curriculum recommendation engine driven by KNN clustering.' },
-        ].map((item) => (
-          <div key={item.title} className="card" style={{
-            opacity: 0.75,
-            backgroundColor: 'var(--color-surface)',
+        {/* Active: Analytics & Skill Gap */}
+        <Link to="/analytics" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <div className="card" style={{
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'between',
             height: '100%',
-            position: 'relative'
-          }}>
+            position: 'relative',
+            overflow: 'hidden',
+            border: '1px solid var(--color-primary-light)',
+            boxShadow: 'var(--shadow-md)',
+            cursor: 'pointer',
+            transition: 'transform var(--transition), box-shadow var(--transition)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = 'translateY(-4px)';
+            e.currentTarget.style.boxShadow = 'var(--shadow-lg)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+          }}
+          >
             <div style={{
               position: 'absolute',
               top: '12px',
               right: '12px',
-              backgroundColor: 'var(--color-surface-alt)',
-              color: 'var(--color-text-muted)',
-              border: '1px solid var(--color-border)'
-            }} className="badge">
-              Soon
+            }} className="badge badge-primary">
+              Active
             </div>
             
-            <div style={{ fontSize: '2.25rem', marginBottom: '12px', filter: 'grayscale(30%)' }}>{item.icon}</div>
-            <h3 style={{ fontSize: '1.1rem', marginBottom: '6px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>{item.title}</h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-              {item.desc}
+            <div style={{ fontSize: '2.25rem', marginBottom: '12px' }}>📊</div>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '6px', fontWeight: 600 }}>Skill Gap Analytics</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', marginBottom: '1.5rem', lineHeight: 1.5 }}>
+              Deep-dive radar grids, KNN skill gap detection, and personalized learning path recommendations.
             </p>
             <span style={{ 
               marginTop: 'auto', 
               fontSize: '0.85rem', 
-              fontWeight: 500, 
-              color: 'var(--color-text-muted)'
+              fontWeight: 600, 
+              color: 'var(--color-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px'
             }}>
-              🚧 Under construction
+              Go to Analytics →
             </span>
           </div>
-        ))}
+        </Link>
       </div>
     </div>
   );
 }
+
