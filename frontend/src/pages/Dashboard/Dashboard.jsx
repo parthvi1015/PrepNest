@@ -35,10 +35,10 @@ export default function Dashboard() {
     category: s.skill,
     score: s.score
   })) : [
-    { category: 'Technical', score: 75 },
-    { category: 'Behavioral', score: 82 },
-    { category: 'Communication', score: 68 },
-    { category: 'System Design', score: 70 },
+    { category: 'Technical', score: 0 },
+    { category: 'Behavioral', score: 0 },
+    { category: 'Communication', score: 0 },
+    { category: 'System Design', score: 0 },
   ];
 
   return (
@@ -216,8 +216,8 @@ export default function Dashboard() {
             cursor: 'pointer',
             transition: 'transform var(--transition), box-shadow var(--transition)',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             <div style={{ fontSize: '2rem', marginBottom: '10px' }}>📄</div>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '6px', fontWeight: 600 }}>Resume Analyzer</h3>
@@ -242,8 +242,8 @@ export default function Dashboard() {
             cursor: 'pointer',
             transition: 'transform var(--transition), box-shadow var(--transition)',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             <div style={{ fontSize: '2rem', marginBottom: '10px' }}>🎙️</div>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '6px', fontWeight: 600 }}>Interview Engine</h3>
@@ -268,8 +268,8 @@ export default function Dashboard() {
             cursor: 'pointer',
             transition: 'transform var(--transition), box-shadow var(--transition)',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             <div style={{ fontSize: '2rem', marginBottom: '10px' }}>💻</div>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '6px', fontWeight: 600 }}>Coding Sandbox</h3>
@@ -294,8 +294,8 @@ export default function Dashboard() {
             cursor: 'pointer',
             transition: 'transform var(--transition), box-shadow var(--transition)',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-4px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             <div style={{ fontSize: '2rem', marginBottom: '10px' }}>📊</div>
             <h3 style={{ fontSize: '1.05rem', marginBottom: '6px', fontWeight: 600 }}>Skill Gap Analytics</h3>

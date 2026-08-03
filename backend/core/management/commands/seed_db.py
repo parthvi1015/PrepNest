@@ -86,14 +86,14 @@ class Command(BaseCommand):
             if not user:
                 self.stdout.write(self.style.WARNING(f"  [warn] Unknown user {r['user_email']}, skipping resume."))
                 continue
+            job_desc = f"Target Job: {r.get('target_job', '')} at {r.get('target_company', '')}"
             resume = Resume(
                 user_id=user,
                 file_path=r['file_path'],
                 file_name=r['file_name'],
                 file_type=r.get('file_type', 'pdf'),
                 raw_text=r.get('raw_text', ''),
-                target_job=r.get('target_job'),
-                target_company=r.get('target_company'),
+                job_description=job_desc,
                 parsed_data=r.get('parsed_data', {}),
                 ats_score=r.get('ats_score'),
                 ats_category=r.get('ats_category'),
