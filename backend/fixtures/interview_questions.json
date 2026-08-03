@@ -58,16 +58,25 @@
     "status": "in_progress",
     "questions": [
       {
-        "question_text": "Implement a debounce function in JavaScript.",
+        "question_text": "Write a Python function to double an integer input reading from standard input.",
         "category": "technical",
-        "difficulty": "medium",
-        "expected_topics": ["closures", "setTimeout", "clearTimeout", "higher-order functions"]
+        "difficulty": "easy",
+        "expected_topics": ["basic i/o", "type conversion"],
+        "test_cases": [
+          {"input": "5\n", "expected_output": "10"},
+          {"input": "0\n", "expected_output": "0"},
+          {"input": "-3\n", "expected_output": "-6"}
+        ]
       },
       {
-        "question_text": "Explain how React's reconciliation algorithm (Fiber) works.",
+        "question_text": "Write a Python function that checks if a given string is a palindrome.",
         "category": "technical",
-        "difficulty": "hard",
-        "expected_topics": ["virtual DOM", "diffing", "fiber nodes", "priority", "commit phase"]
+        "difficulty": "easy",
+        "expected_topics": ["strings", "two pointers"],
+        "test_cases": [
+          {"input": "racecar\n", "expected_output": "True"},
+          {"input": "hello\n", "expected_output": "False"}
+        ]
       }
     ]
   }

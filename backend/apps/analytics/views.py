@@ -9,7 +9,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
 from apps.authentication.models import User
-from apps.evaluation.models import Answer
+from apps.evaluation.models import Answer, CodingSubmission
 from apps.interview.models import Interview
 from apps.analytics.models import LearningResource, SkillGapReport, AnalyticsSnapshot
 from apps.analytics.serializers import (
@@ -17,7 +17,8 @@ from apps.analytics.serializers import (
     LearningResourceSerializer,
     PerformanceSummarySerializer,
     AdminClusterOverviewSerializer,
-    StudentSummarySerializer
+    StudentSummarySerializer,
+    AnalyticsSnapshotSerializer
 )
 from apps.analytics.models_ml import (
     classify_skill_gaps,
@@ -377,3 +378,111 @@ class AdminStudentsView(APIView):
         clustered = cluster_students(student_records)
         serializer = StudentSummarySerializer(clustered, many=True)
         return Response(serializer.data)
+
+
+class SnapshotView(APIView):
+    """
+    GET /api/analytics/snapshot/
+    Retrieves or generates pre-aggregated AnalyticsSnapshot for fast dashboard rendering.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        force_refresh = request.query_params.get('refresh', 'false').lower() == 'true'
+
+        if not force_refresh:
+            existing = AnalyticsSnapshot.objects(
+                user_id=user,
+                snapshot_type='cumulative',
+                period_label='all-time'
+            ).order_by('-generated_at').first()
+            if existing:
+                serializer = AnalyticsSnapshotSerializer(existing)
+                return Response(serializer.data)
+
+        # Aggregate data from Answer, CodingSubmission, Interview
+        answers = Answer.objects(user_id=user)
+        interviews = Interview.objects(user_id=user)
+        coding_subs = CodingSubmission.objects(user_id=user)
+
+        # Compute category scores
+        categories = {
+            "Technical": [],
+            "Behavioral": [],
+            "Communication": [],
+            "System Design": []
+        }
+
+        for ans in answers:
+            sc = ans.ml_final_score or 50.0
+            q_text = ans.question_text.lower()
+            if 'system design' in q_text or 'microservices' in q_text:
+                categories["System Design"].append(sc)
+            elif any(k in q_text for k in ['tell me', 'situation', 'disagree', 'describe']):
+                categories["Behavioral"].append(sc)
+            elif any(k in q_text for k in ['explain', 'css', 'react', 'python', 'javascript']):
+                categories["Communication"].append(sc)
+            else:
+                categories["Technical"].append(sc)
+
+        metrics = {}
+        skill_breakdown = []
+        for cat, sc_list in categories.items():
+            avg_sc = round(float(sum(sc_list) / len(sc_list)), 1) if sc_list else 70.0
+            metrics[cat.lower().replace(" ", "_")] = avg_sc
+            skill_breakdown.append({
+                "skill": cat,
+                "score": avg_sc,
+                "trend": "up" if avg_sc >= 75 else "stable" if avg_sc >= 60 else "down"
+            })
+
+        all_ans_scores = [a.ml_final_score for a in answers if a.ml_final_score is not None]
+        overall_avg = round(float(sum(all_ans_scores) / len(all_ans_scores)), 1) if all_ans_scores else 72.5
+
+        # Compute coding stats
+        total_coding = len(coding_subs)
+        coding_passed = sum(c.total_passed for c in coding_subs)
+        coding_cases = sum(c.total_cases for c in coding_subs)
+        coding_pass_rate = round((coding_passed / coding_cases * 100), 1) if coding_cases > 0 else 0.0
+
+        coding_stats = {
+            "total_submissions": total_coding,
+            "total_passed": coding_passed,
+            "total_cases": coding_cases,
+            "pass_rate": coding_pass_rate
+        }
+
+        # Save or update snapshot doc
+        from datetime import datetime
+        snapshot = AnalyticsSnapshot.objects(
+            user_id=user,
+            snapshot_type='cumulative',
+            period_label='all-time'
+        ).first()
+
+        if snapshot:
+            snapshot.metrics = metrics
+            snapshot.interview_count = len(interviews)
+            snapshot.average_score = overall_avg
+            snapshot.skill_breakdown = skill_breakdown
+            snapshot.generated_at = datetime.utcnow()
+        else:
+            snapshot = AnalyticsSnapshot(
+                user_id=user,
+                snapshot_type='cumulative',
+                period_label='all-time',
+                metrics=metrics,
+                interview_count=len(interviews),
+                average_score=overall_avg,
+                skill_breakdown=skill_breakdown,
+                cluster_label="Target Candidate",
+                generated_at=datetime.utcnow()
+            )
+
+        snapshot.save()
+
+        data = AnalyticsSnapshotSerializer(snapshot).data
+        data["coding_stats"] = coding_stats
+        return Response(data)
+

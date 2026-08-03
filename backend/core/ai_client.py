@@ -1,21 +1,22 @@
 """
-Google GenAI SDK client singleton.
-Configured here; used from Phase 2 onward.
+Google GenAI SDK client setup.
+Re-reads GOOGLE_API_KEY dynamically so .env updates take immediate effect.
 """
 import os
+from dotenv import load_dotenv
 from google import genai
+from pathlib import Path
 
-_client = None
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def get_genai_client() -> genai.Client:
-    """Return a singleton Google GenAI client."""
-    global _client
-    if _client is None:
-        api_key = os.getenv('GOOGLE_API_KEY')
-        if not api_key:
-            raise RuntimeError(
-                "GOOGLE_API_KEY is not set. Add it to your .env file."
-            )
-        _client = genai.Client(api_key=api_key)
-    return _client
+    """Return a Google GenAI client initialized with the current environment key."""
+    # Force reload .env to catch updated keys immediately
+    load_dotenv(BASE_DIR / '.env', override=True)
+    api_key = os.getenv('GOOGLE_API_KEY')
+    if not api_key:
+        raise RuntimeError(
+            "GOOGLE_API_KEY is not set. Add it to your .env file."
+        )
+    return genai.Client(api_key=api_key)

@@ -32,6 +32,12 @@ class ParsedResumeSchema(BaseModel):
 # Phase 3: Question Generator
 # ---------------------------------------------------------------------------
 
+class TestCaseSchema(BaseModel):
+    """Schema for coding question test cases."""
+    input: str = Field(description="Sample input string provided to standard input")
+    expected_output: str = Field(description="Expected output string printed to standard output")
+
+
 class GeneratedQuestion(BaseModel):
     """A single AI-generated interview question."""
     question_text: str
@@ -41,6 +47,10 @@ class GeneratedQuestion(BaseModel):
     difficulty: str = Field(description="easy, medium, or hard")
     expected_topics: List[str] = Field(
         description="Key topics a strong answer should cover"
+    )
+    test_cases: Optional[List[TestCaseSchema]] = Field(
+        default=None,
+        description="For coding questions, provide 2-3 accurate test cases with input and expected_output"
     )
 
 

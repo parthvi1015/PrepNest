@@ -55,6 +55,12 @@ export default function ActiveSession() {
         });
         setAnswers(initialAnswers);
 
+        // If interview is coding type, redirect to coding session
+        if (res.data.interview_type === 'coding') {
+          navigate(`/interview/${id}/code`, { replace: true });
+          return;
+        }
+
         // If interview is completed, redirect to standalone results page
         if (res.data.status === 'completed') {
           navigate(`/interview/${id}/results`, { replace: true });

@@ -233,24 +233,42 @@ export default function InterviewResults() {
               )}
 
               {/* User answer / Spoken transcript view toggle */}
-              {ans.user_response && (
-                <div style={{ marginTop: '8px' }}>
-                  <button
-                    className="expand-detail-btn"
-                    onClick={() => toggleShowResponse(idx)}
-                    style={{ borderTop: 'none', padding: '4px 0', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}
-                  >
-                    {showResponseText[idx]
-                      ? (ans.audio_file_path ? '▲ Hide Spoken Transcript' : '▲ Hide Your Submitted Answer')
-                      : (ans.audio_file_path ? '▼ View Spoken Transcript' : '▼ View Your Submitted Answer')}
-                  </button>
-                  {showResponseText[idx] && (
-                    <div style={{ background: 'var(--color-bg)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', marginTop: '6px', fontSize: '0.85rem', whiteSpace: 'pre-wrap', color: 'var(--color-text-primary)' }}>
-                      {ans.user_response}
-                    </div>
-                  )}
-                </div>
-              )}
+              {ans.user_response && (() => {
+                const isCode = ans.user_response.includes('def ') || ans.user_response.includes('import ') || ans.user_response.includes('# Problem:') || ans.user_response.includes('return');
+                const btnLabel = showResponseText[idx]
+                  ? (ans.audio_file_path ? '▲ Hide Spoken Transcript' : (isCode ? '▲ Hide Submitted Code' : '▲ Hide Your Submitted Answer'))
+                  : (ans.audio_file_path ? '▼ View Spoken Transcript' : (isCode ? '▼ View Submitted Code' : '▼ View Your Submitted Answer'));
+
+                return (
+                  <div style={{ marginTop: '8px' }}>
+                    <button
+                      className="expand-detail-btn"
+                      onClick={() => toggleShowResponse(idx)}
+                      style={{ borderTop: 'none', padding: '4px 0', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}
+                    >
+                      {btnLabel}
+                    </button>
+                    {showResponseText[idx] && (
+                      <div
+                        style={{
+                          background: isCode ? '#11111b' : 'var(--color-bg)',
+                          color: isCode ? '#a6e3a1' : 'var(--color-text-primary)',
+                          fontFamily: isCode ? 'Fira Code, monospace' : 'inherit',
+                          padding: '12px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid var(--color-border)',
+                          marginTop: '6px',
+                          fontSize: '0.85rem',
+                          whiteSpace: 'pre-wrap',
+                          overflowX: 'auto'
+                        }}
+                      >
+                        {ans.user_response}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Feature Breakdown Accordion */}
               <button

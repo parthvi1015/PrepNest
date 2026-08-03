@@ -43,14 +43,18 @@ export default function Sidebar() {
   return (
     <aside style={{
       width: '230px',
-      minHeight: '100vh',
+      height: '100vh',
       background: 'var(--color-sidebar-bg)',
       borderRight: '1px solid var(--color-border)',
       display: 'flex',
       flexDirection: 'column',
       padding: '1.5rem 1rem',
-      position: 'sticky',
+      position: 'fixed',
       top: 0,
+      left: 0,
+      bottom: 0,
+      zIndex: 50,
+      overflowY: 'auto',
       flexShrink: 0,
     }}>
       {/* Logo */}

@@ -188,6 +188,7 @@ img, video { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   min-width: 0;
+  margin-left: 230px;
 }
 
 .page-wrapper {

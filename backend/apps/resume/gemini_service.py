@@ -30,7 +30,7 @@ def parse_resume_with_gemini(raw_text: str, job_description: str) -> dict:
     )
     
     response = client.models.generate_content(
-        model='gemini-3.1-flash-lite',
+        model='gemini-flash-latest',
         contents=contents,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",

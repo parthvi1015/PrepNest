@@ -1,0 +1,40 @@
+[
+  {
+    "user_email": "carol@example.com",
+    "question_text": "Write a Python function to double an integer input reading from standard input.",
+    "question_index": 0,
+    "code_payload": "import sys\nval = int(sys.stdin.read().strip())\nprint(val * 2)",
+    "language": "python",
+    "test_case_results": [
+      {
+        "input": "5\n",
+        "expected_output": "10",
+        "actual_output": "10",
+        "passed": true
+      },
+      {
+        "input": "0\n",
+        "expected_output": "0",
+        "actual_output": "0",
+        "passed": true
+      },
+      {
+        "input": "-3\n",
+        "expected_output": "-6",
+        "actual_output": "-6",
+        "passed": true
+      }
+    ],
+    "total_passed": 3,
+    "total_cases": 3,
+    "execution_time_ms": 142.5,
+    "ai_code_review": {
+      "correctness_assessment": "Solution is fully correct and passes all edge cases.",
+      "time_complexity": "O(1)",
+      "space_complexity": "O(1)",
+      "code_quality_score": 9.5,
+      "improvement_suggestions": ["Consider wrapping logic inside a main block or helper function."],
+      "qualitative_feedback": "Clean, straightforward Python script utilizing standard sys.stdin reading."
+    }
+  }
+]

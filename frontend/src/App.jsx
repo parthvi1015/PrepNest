@@ -17,6 +17,7 @@ import Dashboard     from './pages/Dashboard/Dashboard';
 import ResumeAnalyzer from './pages/Resume/ResumeAnalyzer';
 import InterviewSetup from './pages/Interview/InterviewSetup';
 import ActiveSession  from './pages/Interview/ActiveSession';
+import CodingSession  from './pages/Interview/CodingSession';
 import InterviewResults from './pages/Interview/InterviewResults';
 import Analytics     from './pages/Analytics/Analytics';
 import AdminPanel    from './pages/Admin/AdminPanel';
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="/resume"            element={<ResumeAnalyzer />} />
               <Route path="/interview"         element={<InterviewSetup />} />
               <Route path="/interview/:id"         element={<ActiveSession />} />
+              <Route path="/interview/:id/code"    element={<CodingSession />} />
               <Route path="/interview/:id/results" element={<InterviewResults />} />
               <Route path="/analytics"         element={<Analytics />} />
               <Route path="/admin"             element={

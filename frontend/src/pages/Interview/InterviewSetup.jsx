@@ -75,11 +75,6 @@ export default function InterviewSetup() {
       return;
     }
 
-    if (interviewType === 'coding') {
-      toast('Coding interviews are launching in a future phase. Please use Text or Voice mode.', 'warning');
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -91,8 +86,12 @@ export default function InterviewSetup() {
         question_count: questionCount
       });
       toast('Interview questions generated successfully!', 'success');
-      // Redirect to the active session view
-      navigate(`/interview/${res.data.id}`);
+      // Redirect to the appropriate active session view
+      if (interviewType === 'coding') {
+        navigate(`/interview/${res.data.id}/code`);
+      } else {
+        navigate(`/interview/${res.data.id}`);
+      }
     } catch (err) {
       console.error(err);
       const errMsg = err.response?.data?.error || err.response?.data?.detail || 'Failed to generate interview. Please try again.';
@@ -236,7 +235,7 @@ export default function InterviewSetup() {
                 >
                   <span className="icon">💻</span>
                   <span className="title">Coding</span>
-                  <span className="desc">Code sandbox (Phase 7)</span>
+                  <span className="desc">Interactive code sandbox</span>
                 </div>
               </div>
             </div>

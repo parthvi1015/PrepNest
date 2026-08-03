@@ -70,3 +70,16 @@ class ClusterCohortSerializer(serializers.Serializer):
 class AdminClusterOverviewSerializer(serializers.Serializer):
     total_students = serializers.IntegerField()
     clusters = ClusterCohortSerializer(many=True)
+
+
+class AnalyticsSnapshotSerializer(serializers.Serializer):
+    snapshot_type = serializers.CharField()
+    period_label = serializers.CharField()
+    metrics = serializers.DictField()
+    interview_count = serializers.IntegerField()
+    average_score = serializers.FloatField()
+    skill_breakdown = serializers.ListField(child=serializers.DictField())
+    cluster_label = serializers.CharField(allow_null=True, required=False)
+    coding_stats = serializers.DictField(required=False)
+    generated_at = serializers.DateTimeField()
+

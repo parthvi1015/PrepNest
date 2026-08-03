@@ -3,7 +3,7 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid 
 } from 'recharts';
-import { getSkillGap, getRecommendations, getPerformanceSummary } from '../../services/analyticsService';
+import { getSkillGap, getRecommendations, getPerformanceSummary, getSnapshot } from '../../services/analyticsService';
 import Loader from '../../components/common/Loader';
 import Button from '../../components/common/Button';
 
@@ -12,6 +12,7 @@ export default function Analytics() {
   const [refreshing, setRefreshing] = useState(false);
   const [summary, setSummary] = useState(null);
   const [skillGap, setSkillGap] = useState(null);
+  const [snapshot, setSnapshot] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [error, setError] = useState('');
 
@@ -21,15 +22,17 @@ export default function Analytics() {
       else setLoading(true);
       setError('');
 
-      const [summaryRes, skillGapRes, recsRes] = await Promise.all([
+      const [summaryRes, skillGapRes, recsRes, snapRes] = await Promise.all([
         getPerformanceSummary(),
         getSkillGap(forceRefresh),
         getRecommendations(),
+        getSnapshot(forceRefresh),
       ]);
 
       setSummary(summaryRes.data);
       setSkillGap(skillGapRes.data);
       setRecommendations(recsRes.data.recommendations || []);
+      setSnapshot(snapRes.data);
     } catch (err) {
       console.error('Failed to load analytics data:', err);
       setError('Unable to fetch analytics data. Please ensure backend is running.');
@@ -251,6 +254,46 @@ export default function Analytics() {
           </div>
         </div>
       </div>
+
+      {/* Coding Sandbox Performance Section */}
+      <div className="card" style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.25rem' }}>
+          <span style={{ fontSize: '1.5rem' }}>💻</span>
+          <div>
+            <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Coding Sandbox Benchmark</h3>
+            <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
+              Docker sandboxed test case pass rate & code submission analytics.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ background: 'var(--color-surface-alt)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Total Submissions</span>
+            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--color-text-primary)', margin: '4px 0', fontFamily: 'Outfit' }}>
+              {snapshot?.coding_stats?.total_submissions || 0}
+            </div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Executions logged</span>
+          </div>
+
+          <div style={{ background: 'var(--color-surface-alt)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Overall Pass Rate</span>
+            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#059669', margin: '4px 0', fontFamily: 'Outfit' }}>
+              {snapshot?.coding_stats?.pass_rate || 0}%
+            </div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Automated test cases</span>
+          </div>
+
+          <div style={{ background: 'var(--color-surface-alt)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Passed vs Total Cases</span>
+            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--color-primary)', margin: '4px 0', fontFamily: 'Outfit' }}>
+              {snapshot?.coding_stats?.total_passed || 0} / {snapshot?.coding_stats?.total_cases || 0}
+            </div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Test assertions</span>
+          </div>
+        </div>
+      </div>
+
 
       {/* Learning Resource Recommendations */}
       <div>

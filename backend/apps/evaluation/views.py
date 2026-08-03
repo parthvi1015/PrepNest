@@ -11,7 +11,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from apps.evaluation.models import Answer
+from apps.evaluation.models import Answer, CodingSubmission
 from apps.interview.models import Interview
 from apps.evaluation.serializers import (
     AnswerSubmitSerializer,
@@ -357,12 +357,11 @@ class VoiceAnswerSubmitView(APIView):
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
 
-
-
 class InterviewResultsView(APIView):
     """
     GET /api/evaluation/interview/<interview_id>/results/
     Get all scored answers for a specific interview, plus aggregate stats.
+    Includes fallback conversion from CodingSubmission records if Answer objects are missing.
     """
     permission_classes = [IsAuthenticated]
 
@@ -376,10 +375,55 @@ class InterviewResultsView(APIView):
                     status=status.HTTP_404_NOT_FOUND
                 )
 
-            answers = Answer.objects(
+            answers = list(Answer.objects(
                 interview_id=interview,
                 user_id=request.user
-            ).order_by('question_index')
+            ).order_by('question_index'))
+
+            # Fallback for coding interviews if Answer documents are missing
+            if not answers:
+                coding_subs = CodingSubmission.objects(
+                    interview_id=interview,
+                    user_id=request.user
+                ).order_by('question_index')
+
+                if coding_subs:
+                    for cs in coding_subs:
+                        total_passed = cs.total_passed or 0
+                        total_cases = cs.total_cases or 1
+                        pass_ratio = total_passed / total_cases
+                        ai_review = cs.ai_code_review or {}
+                        code_quality = float(ai_review.get('code_quality_score', 7.5))
+                        calc_score = cs.score if cs.score is not None else round((pass_ratio * 70.0) + (code_quality * 3.0), 1)
+
+                        qualitative = {
+                            "test_cases_passed": f"{total_passed}/{total_cases}",
+                            "code_quality_score": code_quality,
+                            "time_complexity": ai_review.get('time_complexity', 'O(N)'),
+                            "space_complexity": ai_review.get('space_complexity', 'O(1)'),
+                        }
+                        feedback_text = (
+                            f"Test cases passed: {total_passed}/{total_cases}. " +
+                            (ai_review.get('qualitative_feedback', '') or ai_review.get('correctness_assessment', ''))
+                        )
+
+                        ans = Answer(
+                            interview_id=interview,
+                            user_id=request.user,
+                            question_text=cs.question_text,
+                            question_index=cs.question_index,
+                            user_response=cs.code_payload,
+                            gemini_qualitative_scores=qualitative,
+                            ml_final_score=calc_score,
+                            feedback=feedback_text,
+                            response_duration_seconds=round((cs.execution_time_ms or 0) / 1000.0, 2)
+                        )
+                        ans.save()
+
+                    answers = list(Answer.objects(
+                        interview_id=interview,
+                        user_id=request.user
+                    ).order_by('question_index'))
 
             serializer = AnswerResponseSerializer(answers, many=True)
 

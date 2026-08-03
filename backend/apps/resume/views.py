@@ -160,6 +160,13 @@ class ResumeLatestView(APIView):
                     {"detail": "No resume has been uploaded yet."},
                     status=status.HTTP_404_NOT_FOUND
                 )
+            if resume.parsed_data:
+                new_score = compute_ats_score(resume.parsed_data)
+                new_cat = predict_ats_category(resume.parsed_data, new_score)
+                if resume.ats_score != new_score or resume.ats_category != new_cat:
+                    resume.ats_score = new_score
+                    resume.ats_category = new_cat
+                    resume.save()
             serializer = ResumeResponseSerializer(resume)
             return Response(serializer.data)
         except Exception as e:

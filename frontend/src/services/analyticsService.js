@@ -1,5 +1,8 @@
 import api from './api';
 
+export const getSnapshot = (refresh = false) => 
+  api.get(`/analytics/snapshot/${refresh ? '?refresh=true' : ''}`);
+
 export const getSkillGap = (refresh = false) => 
   api.get(`/analytics/skill-gap/${refresh ? '?refresh=true' : ''}`);
 

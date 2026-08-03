@@ -37,26 +37,24 @@ def generate_synthetic_data(num_samples=500):
         'grammar_score': grammar_score
     })
     
-    # Calculate score using deterministic logic to assign labels
-    # Weights:
-    # skill ratio weight: 40% (more skills, fewer missing skills)
-    # experience weight: 25% (up to 5 years maps to max)
-    # education weight: 10%
-    # certifications weight: 10%
-    # grammar weight: 15%
+    tot = data['skills_count'] + data['missing_skills_count']
+    skill_ratio = np.where(tot == 0, 0.5, np.where(data['missing_skills_count'] == 0, 1.0, data['skills_count'] / tot))
     
-    skill_ratio = data['skills_count'] / (data['skills_count'] + data['missing_skills_count'] + 1e-5)
-    exp_factor = np.minimum(data['experience_years'] / 5.0, 1.0)
-    edu_factor = np.minimum(data['education_count'] / 2.0, 1.0)
-    cert_factor = np.minimum(data['certifications_count'] / 3.0, 1.0)
+    exp_factor = np.where(
+        skill_ratio >= 0.75,
+        np.minimum(0.70 + (data['experience_years'] / 3.0) * 0.30, 1.0),
+        np.minimum(0.35 + (data['experience_years'] / 3.0) * 0.65, 1.0)
+    )
+    edu_factor = np.where(data['education_count'] >= 1, 1.0, 0.5)
+    cert_factor = np.minimum(0.6 + data['certifications_count'] * 0.2, 1.0)
     grammar_factor = data['grammar_score'] / 10.0
     
     scores = (
-        skill_ratio * 40 +
-        exp_factor * 25 +
-        edu_factor * 10 +
-        cert_factor * 10 +
-        grammar_factor * 15
+        skill_ratio * 55.0 +
+        exp_factor * 20.0 +
+        edu_factor * 12.0 +
+        cert_factor * 5.0 +
+        grammar_factor * 8.0
     )
     
     # Labels:

@@ -67,6 +67,9 @@ class CodingSubmission(me.Document):
     # Gemini code review (CodeReviewSchema)
     ai_code_review = me.DictField()
 
+    # Calculated composite 0-100 performance score
+    score = me.FloatField()
+
     submitted_at = me.DateTimeField(default=datetime.utcnow)
 
     meta = {
