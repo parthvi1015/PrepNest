@@ -17,7 +17,7 @@ media/
 staticfiles/
 
 # Virtual environment
-venv/
+.venv/
 .env
 !.env.example
 

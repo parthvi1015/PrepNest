@@ -94,7 +94,19 @@ export default function Dashboard() {
               <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Coding Sandbox Pass Rate
               </span>
-              <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#059669', margin: '6px 0 2px 0', fontFamily: 'Outfit' }}>
+              <div style={{
+                fontSize: '2.5rem',
+                fontWeight: 800,
+                color: (snapshot?.coding_stats?.total_submissions || 0) === 0
+                  ? 'var(--color-text-primary)'
+                  : (snapshot?.coding_stats?.pass_rate || 0) >= 70
+                    ? '#059669'
+                    : (snapshot?.coding_stats?.pass_rate || 0) >= 40
+                      ? '#d97706'
+                      : '#dc2626',
+                margin: '6px 0 2px 0',
+                fontFamily: 'Outfit'
+              }}>
                 {snapshot?.coding_stats?.pass_rate || 0}%
               </div>
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
@@ -107,8 +119,16 @@ export default function Dashboard() {
                 Skill Benchmark Status
               </span>
               <div style={{ margin: '12px 0 8px 0' }}>
-                <span className="badge badge-success" style={{ fontSize: '0.85rem', padding: '6px 12px' }}>
-                  🎯 {snapshot?.cluster_label || 'Target Candidate'}
+                <span className={`badge ${
+                  (snapshot?.cluster_label || 'New Candidate') === 'Target Candidate'
+                    ? 'badge-success'
+                    : (snapshot?.cluster_label || 'New Candidate') === 'Developing'
+                      ? 'badge-primary'
+                      : (snapshot?.cluster_label || 'New Candidate') === 'Needs Focus'
+                        ? 'badge-error'
+                        : 'badge-warning'
+                }`} style={{ fontSize: '0.85rem', padding: '6px 12px' }}>
+                  🎯 {snapshot?.cluster_label || 'New Candidate'}
                 </span>
               </div>
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>

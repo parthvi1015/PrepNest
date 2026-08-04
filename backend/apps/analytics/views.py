@@ -52,12 +52,12 @@ class SkillGapView(APIView):
         if not answers:
             # Fallback for new user without answers
             report_data = {
-                "weak_categories": {"Technical": {"category": "Technical", "avg_score": 60.0, "count": 0, "is_weak": True}},
-                "strong_categories": {"Behavioral": {"category": "Behavioral", "avg_score": 85.0, "count": 0, "is_weak": False}},
+                "weak_categories": {"Technical": {"category": "Technical", "avg_score": 0.0, "count": 0, "is_weak": True}},
+                "strong_categories": {},
                 "at_risk": False,
-                "risk_confidence": 0.1,
+                "risk_confidence": 0.0,
                 "gemini_weak_tags": ["System Design", "Algorithms"],
-                "gemini_strong_tags": ["Communication"],
+                "gemini_strong_tags": [],
                 "gemini_focus_areas": ["Data Structures", "System Design"],
                 "generated_at": None
             }
@@ -389,48 +389,11 @@ class SnapshotView(APIView):
 
     def get(self, request):
         user = request.user
-        force_refresh = request.query_params.get('refresh', 'false').lower() == 'true'
 
-        if not force_refresh:
-            existing = AnalyticsSnapshot.objects(
-                user_id=user,
-                snapshot_type='cumulative',
-                period_label='all-time'
-            ).order_by('-generated_at').first()
-            if existing:
-                serializer = AnalyticsSnapshotSerializer(existing)
-                return Response(serializer.data)
-
-        # Aggregate data from Answer, CodingSubmission, Interview
+        # Aggregate live data from Answer, CodingSubmission, Interview
         answers = Answer.objects(user_id=user)
         interviews = Interview.objects(user_id=user)
         coding_subs = CodingSubmission.objects(user_id=user)
-
-        answers = Answer.objects(user_id=user)
-        interviews = Interview.objects(user_id=user)
-        coding_subs = CodingSubmission.objects(user_id=user)
-
-        if not force_refresh:
-            existing = AnalyticsSnapshot.objects(
-                user_id=user,
-                snapshot_type='cumulative',
-                period_label='all-time'
-            ).order_by('-generated_at').first()
-            # Force recalculation if existing snapshot has stale default dummy score for a user with no answers
-            if existing and not (len(answers) == 0 and existing.average_score > 0):
-                serializer = AnalyticsSnapshotSerializer(existing)
-                data = serializer.data
-                total_coding = len(coding_subs)
-                coding_passed = sum(c.total_passed for c in coding_subs)
-                coding_cases = sum(c.total_cases for c in coding_subs)
-                coding_pass_rate = round((coding_passed / coding_cases * 100), 1) if coding_cases > 0 else 0.0
-                data["coding_stats"] = {
-                    "total_submissions": total_coding,
-                    "total_passed": coding_passed,
-                    "total_cases": coding_cases,
-                    "pass_rate": coding_pass_rate
-                }
-                return Response(data)
 
         # Compute category scores
         categories = {
@@ -440,17 +403,30 @@ class SnapshotView(APIView):
             "System Design": []
         }
 
+        all_eval_scores = []
+
         for ans in answers:
-            sc = ans.ml_final_score or 0.0
-            q_text = ans.question_text.lower()
-            if 'system design' in q_text or 'microservices' in q_text:
+            sc = ans.ml_final_score
+            if sc is None:
+                continue
+            all_eval_scores.append(sc)
+            q_text = (ans.question_text or '').lower()
+            if 'system design' in q_text or 'url shortener' in q_text or 'microservices' in q_text:
                 categories["System Design"].append(sc)
             elif any(k in q_text for k in ['tell me', 'situation', 'disagree', 'describe']):
                 categories["Behavioral"].append(sc)
-            elif any(k in q_text for k in ['explain', 'css', 'react', 'python', 'javascript']):
+            elif any(k in q_text for k in ['explain', 'css', 'react', 'python', 'javascript', 'docker']):
                 categories["Communication"].append(sc)
             else:
                 categories["Technical"].append(sc)
+
+        for c in coding_subs:
+            sc = c.score
+            if sc is None and c.total_cases and c.total_cases > 0:
+                sc = (c.total_passed / c.total_cases) * 100.0
+            if sc is not None:
+                categories["Technical"].append(sc)
+                all_eval_scores.append(sc)
 
         metrics = {}
         skill_breakdown = []
@@ -463,14 +439,21 @@ class SnapshotView(APIView):
                 "trend": "stable" if not sc_list else ("up" if avg_sc >= 75 else "stable" if avg_sc >= 60 else "down")
             })
 
-        all_ans_scores = [a.ml_final_score for a in answers if a.ml_final_score is not None]
-        overall_avg = round(float(sum(all_ans_scores) / len(all_ans_scores)), 1) if all_ans_scores else 0.0
-        cluster_label = "Target Candidate" if (answers and overall_avg >= 70) else ("Developing" if answers else "New Candidate")
+        overall_avg = round(float(sum(all_eval_scores) / len(all_eval_scores)), 1) if all_eval_scores else 0.0
+
+        if not all_eval_scores:
+            cluster_label = "New Candidate"
+        elif overall_avg >= 75:
+            cluster_label = "Target Candidate"
+        elif overall_avg >= 60:
+            cluster_label = "Developing"
+        else:
+            cluster_label = "Needs Focus"
 
         # Compute coding stats
         total_coding = len(coding_subs)
-        coding_passed = sum(c.total_passed for c in coding_subs)
-        coding_cases = sum(c.total_cases for c in coding_subs)
+        coding_passed = sum(c.total_passed or 0 for c in coding_subs)
+        coding_cases = sum(c.total_cases or 0 for c in coding_subs)
         coding_pass_rate = round((coding_passed / coding_cases * 100), 1) if coding_cases > 0 else 0.0
 
         coding_stats = {
@@ -504,7 +487,7 @@ class SnapshotView(APIView):
                 interview_count=len(interviews),
                 average_score=overall_avg,
                 skill_breakdown=skill_breakdown,
-                cluster_label="Target Candidate",
+                cluster_label=cluster_label,
                 generated_at=datetime.utcnow()
             )
 

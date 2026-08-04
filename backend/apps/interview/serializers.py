@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 class InterviewCreateSerializer(serializers.Serializer):
     """Serializer for interview setup configuration."""
-    company_target = serializers.CharField(required=True, max_length=100)
+    company_target = serializers.CharField(required=False, allow_blank=True, max_length=100, default="General Tech")
     role_target = serializers.CharField(required=True, max_length=100)
     difficulty = serializers.ChoiceField(choices=["easy", "medium", "hard"], default="medium")
     interview_type = serializers.ChoiceField(choices=["text", "voice", "coding"], default="text")
@@ -26,7 +26,7 @@ class InterviewResponseSerializer(serializers.Serializer):
     """Detailed serializer for an active/completed interview session."""
     id = serializers.CharField(read_only=True)
     interview_type = serializers.CharField()
-    company_target = serializers.CharField()
+    company_target = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     role_target = serializers.CharField()
     difficulty = serializers.CharField()
     status = serializers.CharField()
@@ -40,7 +40,7 @@ class InterviewListSerializer(serializers.Serializer):
     """Simplified serializer for listing previous interviews."""
     id = serializers.CharField(read_only=True)
     interview_type = serializers.CharField()
-    company_target = serializers.CharField()
+    company_target = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     role_target = serializers.CharField()
     difficulty = serializers.CharField()
     status = serializers.CharField()

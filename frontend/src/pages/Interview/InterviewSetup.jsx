@@ -66,10 +66,6 @@ export default function InterviewSetup() {
   const handleCreateInterview = async (e) => {
     e.preventDefault();
 
-    if (!companyTarget.trim()) {
-      toast('Please enter a target company.', 'warning');
-      return;
-    }
     if (!roleTarget.trim()) {
       toast('Please enter a target role.', 'warning');
       return;
@@ -79,7 +75,7 @@ export default function InterviewSetup() {
 
     try {
       const res = await createInterview({
-        company_target: companyTarget,
+        company_target: companyTarget.trim() || 'General Tech',
         role_target: roleTarget,
         difficulty,
         interview_type: interviewType,
@@ -164,10 +160,12 @@ export default function InterviewSetup() {
           <h3 style={{ fontSize: '1.15rem', marginBottom: '1.5rem', fontFamily: 'Outfit, sans-serif' }}>Session Configuration</h3>
           <form onSubmit={handleCreateInterview}>
             <div className="setup-form-group">
-              <label htmlFor="company-target">Target Company</label>
+              <label htmlFor="company-target">
+                Target Company <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', fontWeight: 400 }}>(Optional)</span>
+              </label>
               <Input
                 id="company-target"
-                placeholder="e.g. Google, Microsoft, Stripe"
+                placeholder="e.g. Google, Microsoft, Stripe (Optional)"
                 value={companyTarget}
                 onChange={(e) => setCompanyTarget(e.target.value)}
               />

@@ -28,7 +28,7 @@ class InterviewCreateView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        company = serializer.validated_data['company_target']
+        company = serializer.validated_data.get('company_target', '').strip() or 'General Tech'
         role = serializer.validated_data['role_target']
         difficulty = serializer.validated_data['difficulty']
         interview_type = serializer.validated_data['interview_type']

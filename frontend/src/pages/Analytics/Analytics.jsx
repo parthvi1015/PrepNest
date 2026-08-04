@@ -67,10 +67,10 @@ export default function Analytics() {
   }
 
   const radarData = summary?.skill_radar || [
-    { category: 'Technical', score: 75 },
-    { category: 'Behavioral', score: 82 },
-    { category: 'Communication', score: 70 },
-    { category: 'System Design', score: 65 },
+    { category: 'Technical', score: 0 },
+    { category: 'Behavioral', score: 0 },
+    { category: 'Communication', score: 0 },
+    { category: 'System Design', score: 0 },
   ];
 
   const trendData = summary?.recent_trend || [];
