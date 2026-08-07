@@ -13,6 +13,7 @@ from apps.interview.serializers import (
     InterviewResponseSerializer,
     InterviewListSerializer
 )
+from core.ai_client import GeminiRateLimitError
 from apps.interview.helpers import get_past_performance, generate_questions
 
 
@@ -26,7 +27,15 @@ class InterviewCreateView(APIView):
     def post(self, request):
         serializer = InterviewCreateSerializer(data=request.data)
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            errors = serializer.errors
+            if "error" in errors:
+                err_val = errors["error"]
+                msg = err_val[0] if isinstance(err_val, list) else str(err_val)
+            else:
+                first_key = list(errors.keys())[0]
+                first_val = errors[first_key]
+                msg = first_val[0] if isinstance(first_val, list) else str(first_val)
+            return Response({"error": msg}, status=status.HTTP_400_BAD_REQUEST)
 
         company = serializer.validated_data.get('company_target', '').strip() or 'General Tech'
         role = serializer.validated_data['role_target']
@@ -47,6 +56,11 @@ class InterviewCreateView(APIView):
                 interview_type=interview_type,
                 question_count=question_count,
                 past_performance=past_perf
+            )
+        except GeminiRateLimitError as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_429_TOO_MANY_REQUESTS
             )
         except Exception as e:
             return Response(
@@ -150,6 +164,12 @@ class InterviewRegenerateView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
+            if interview.interview_type == "coding" and "python" not in interview.role_target.lower():
+                return Response(
+                    {"error": "Non-Python roles are not supported for coding interviews."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
             # 1. Fetch past performance for adaptive prompting
             past_perf = get_past_performance(request.user)
             question_count = len(interview.questions) if interview.questions else 5
@@ -163,6 +183,11 @@ class InterviewRegenerateView(APIView):
                     interview_type=interview.interview_type,
                     question_count=question_count,
                     past_performance=past_perf
+                )
+            except GeminiRateLimitError as e:
+                return Response(
+                    {"error": str(e)},
+                    status=status.HTTP_429_TOO_MANY_REQUESTS
                 )
             except Exception as e:
                 return Response(

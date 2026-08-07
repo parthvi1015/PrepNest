@@ -13,6 +13,16 @@ class InterviewCreateSerializer(serializers.Serializer):
     interview_type = serializers.ChoiceField(choices=["text", "voice", "coding"], default="text")
     question_count = serializers.IntegerField(min_value=3, max_value=15, default=5)
 
+    def validate(self, data):
+        interview_type = data.get("interview_type")
+        role_target = data.get("role_target", "")
+        if interview_type == "coding" and "python" not in role_target.lower():
+            raise serializers.ValidationError({
+                "error": "Non-Python roles are not supported for coding interviews."
+            })
+        return data
+
+
 
 class QuestionSerializer(serializers.Serializer):
     """Serializer for a single question object stored inside the interview."""

@@ -15,11 +15,19 @@ class ParsedResumeSchema(BaseModel):
     name: str
     email: str
     phone: Optional[str] = None
-    skills: List[str]
+    skills: List[str] = Field(
+        description="All technical and professional skills extracted from candidate's resume"
+    )
+    matching_skills_for_target: List[str] = Field(
+        default=[],
+        description="Skills present in candidate's resume that explicitly match requirements or expectations in the Job Description"
+    )
     experience_years: float
     education: List[str]
     certifications: List[str] = []
-    missing_skills_for_target: List[str]
+    missing_skills_for_target: List[str] = Field(
+        description="Skills requested or implied by the Job Description but missing from candidate's resume"
+    )
     grammar_score_out_of_10: int = Field(
         description="Grammar and professionalism rating, 1-10"
     )

@@ -16,41 +16,49 @@ MODEL_PATH = os.path.join(
 def compute_ats_score(parsed_data: dict) -> float:
     """
     Computes a fair, realistic, and weighted ATS score (0-100) from extracted features.
+    Uses matching_skills_for_target (skills matching the job description)
+    vs missing_skills_for_target (skills required by job description missing in resume).
     
     Weights:
-    - Skill match ratio (skills vs missing skills): 55%
-    - Experience factor: 20% (with entry-level/fresher baseline for strong skill match)
+    - Skill match ratio (matched target skills vs missing target skills): 55%
+    - Experience factor: 20%
     - Education factor: 12%
-    - Certifications factor: 5% (optional bonus weighting)
+    - Certifications factor: 5%
     - Grammar/Professionalism: 8%
     """
-    skills = parsed_data.get("skills", [])
+    all_skills = parsed_data.get("skills", [])
     missing_skills = parsed_data.get("missing_skills_for_target", [])
+    
+    if "matching_skills_for_target" in parsed_data:
+        matched_skills = parsed_data.get("matching_skills_for_target", [])
+    else:
+        # Fallback for legacy parsed structures where matching_skills_for_target was missing
+        matched_skills = [s for s in all_skills if s not in missing_skills]
+
     exp_years = float(parsed_data.get("experience_years", 0.0))
     education = parsed_data.get("education", [])
     certifications = parsed_data.get("certifications", [])
     grammar_score = int(parsed_data.get("grammar_score_out_of_10", 7))
     
     # 1. Skill ratio (55% weight)
-    skills_count = len(skills)
+    matched_count = len(matched_skills)
     missing_count = len(missing_skills)
-    total_skills = skills_count + missing_count
+    total_target_skills = matched_count + missing_count
     
-    if total_skills == 0:
-        skill_ratio = 0.5
-    elif missing_count == 0:
-        skill_ratio = 1.0
+    if total_target_skills == 0:
+        skill_ratio = 0.5 if len(all_skills) > 0 else 0.0
     else:
-        skill_ratio = skills_count / total_skills
+        skill_ratio = matched_count / total_target_skills
         
     skill_score = skill_ratio * 55.0
     
     # 2. Experience factor (20% weight)
-    # Entry-level / freshers matching required skills are not penalized to 0.
     if skill_ratio >= 0.75:
         exp_factor = min(0.70 + (exp_years / 3.0) * 0.30, 1.0)
-    else:
+    elif skill_ratio >= 0.35:
         exp_factor = min(0.35 + (exp_years / 3.0) * 0.65, 1.0) if exp_years > 0 else 0.35
+    else:
+        exp_factor = (min(exp_years, 5.0) / 5.0) * 0.3 if exp_years > 0 else 0.0
         
     exp_score = exp_factor * 20.0
     
@@ -61,7 +69,7 @@ def compute_ats_score(parsed_data: dict) -> float:
     
     # 4. Certification factor (5% weight)
     cert_count = len(certifications)
-    cert_factor = min(0.6 + cert_count * 0.2, 1.0)
+    cert_factor = min(0.6 + cert_count * 0.2, 1.0) if cert_count > 0 else 0.0
     cert_score = cert_factor * 5.0
     
     # 5. Grammar factor (8% weight)
@@ -78,12 +86,19 @@ def compute_ats_score(parsed_data: dict) -> float:
 def predict_ats_category(parsed_data: dict, ats_score: float) -> str:
     """
     Predicts the match category ('Low Match', 'Moderate Match', 'Strong Match')
-    consistently based on the ATS score thresholds.
+    consistently based on the ATS score thresholds and Decision Tree model.
     """
     # Attempt model inference if available and valid
     if os.path.exists(MODEL_PATH):
         try:
-            skills_count = len(parsed_data.get("skills", []))
+            if "matching_skills_for_target" in parsed_data:
+                matched_count = len(parsed_data.get("matching_skills_for_target", []))
+            else:
+                all_skills = parsed_data.get("skills", [])
+                missing_skills = parsed_data.get("missing_skills_for_target", [])
+                matched_count = len([s for s in all_skills if s not in missing_skills])
+
+            skills_count = matched_count
             missing_skills_count = len(parsed_data.get("missing_skills_for_target", []))
             experience_years = float(parsed_data.get("experience_years", 0.0))
             education_count = len(parsed_data.get("education", []))

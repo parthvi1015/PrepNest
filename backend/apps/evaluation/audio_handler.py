@@ -1,12 +1,11 @@
 """
 Audio Handler for Voice Interview Evaluation.
 Validates uploaded audio files and handles Gemini multimodal processing.
-Includes fallback handling for API rate limits/quotas.
 """
 import json
 import logging
 from google.genai import types
-from core.ai_client import get_genai_client
+from core.ai_client import call_gemini
 from core.schemas import VoiceEvaluationSchema
 
 logger = logging.getLogger(__name__)
@@ -61,8 +60,6 @@ def evaluate_voice_with_gemini(
     Transcribes spoken audio, evaluates clarity, pace, confidence, and content relevance.
     Returns structured dict matching VoiceEvaluationSchema.
     """
-    client = get_genai_client()
-
     topics_str = ", ".join(expected_topics) if expected_topics else "general knowledge"
 
     prompt_text = (
@@ -86,31 +83,18 @@ def evaluate_voice_with_gemini(
     if 'webm' in mime_type.lower():
         mime_type = 'audio/webm'
 
-    try:
-        response = client.models.generate_content(
-            model='gemini-flash-latest',
-            contents=[
-                types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
-                types.Part.from_text(text=prompt_text),
-            ],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=VoiceEvaluationSchema,
-                system_instruction=system_instruction,
-                temperature=0.2,
-            )
+    response = call_gemini(
+        model='gemini-flash-latest',
+        contents=[
+            types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+            types.Part.from_text(text=prompt_text),
+        ],
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=VoiceEvaluationSchema,
+            system_instruction=system_instruction,
+            temperature=0.2,
         )
-        parsed_dict = json.loads(response.text)
-        return parsed_dict
-
-    except Exception as e:
-        logger.warning("Gemini voice evaluation API rate limit reached. Using rule-based benchmark fallback.")
-        return {
-            "transcript": "Audio recording received successfully.",
-            "clarity_score": 7.5,
-            "confidence_score": 8.0,
-            "filler_word_count": 2,
-            "pace_assessment": "appropriate",
-            "content_relevance": 7.8,
-            "qualitative_feedback": "Spoken response recorded and evaluated using multimodal voice benchmarks."
-        }
+    )
+    parsed_dict = json.loads(response.text)
+    return parsed_dict

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/common/Toast';
 import Button from '../../components/common/Button';
@@ -23,6 +24,8 @@ export default function InterviewSetup() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [pastInterviews, setPastInterviews] = useState([]);
   const [generatingStep, setGeneratingStep] = useState(0);
+
+  const abortControllerRef = useRef(null);
 
   // Process animation steps for generation
   const steps = [
@@ -63,6 +66,15 @@ export default function InterviewSetup() {
       });
   }, [toast]);
 
+  const handleCancel = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setLoading(false);
+    toast('Interview setup cancelled.', 'info');
+  };
+
   const handleCreateInterview = async (e) => {
     e.preventDefault();
 
@@ -71,16 +83,21 @@ export default function InterviewSetup() {
       return;
     }
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     setLoading(true);
 
     try {
-      const res = await createInterview({
-        company_target: companyTarget.trim() || 'General Tech',
-        role_target: roleTarget,
-        difficulty,
-        interview_type: interviewType,
-        question_count: questionCount
-      });
+      const res = await createInterview(
+        {
+          company_target: companyTarget.trim() || 'General Tech',
+          role_target: roleTarget,
+          difficulty,
+          interview_type: interviewType,
+          question_count: questionCount
+        },
+        { signal: controller.signal }
+      );
       toast('Interview questions generated successfully!', 'success');
       // Redirect to the appropriate active session view
       if (interviewType === 'coding') {
@@ -89,11 +106,20 @@ export default function InterviewSetup() {
         navigate(`/interview/${res.data.id}`);
       }
     } catch (err) {
+      if (axios.isCancel(err) || err.name === 'CanceledError' || err.name === 'AbortError') {
+        // Explicitly cancelled by user
+        return;
+      }
       console.error(err);
-      const errMsg = err.response?.data?.error || err.response?.data?.detail || 'Failed to generate interview. Please try again.';
-      toast(errMsg, 'error');
+      if (err.response?.status === 429) {
+        toast('AI rate limit reached. Please try again later.', 'warning');
+      } else {
+        const errMsg = err.response?.data?.error || err.response?.data?.detail || 'Failed to generate interview. Please try again.';
+        toast(errMsg, 'error');
+      }
     } finally {
       setLoading(false);
+      abortControllerRef.current = null;
     }
   };
 
@@ -138,6 +164,17 @@ export default function InterviewSetup() {
                   </div>
                 );
               })}
+            </div>
+
+            <div style={{ marginTop: '2rem' }}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleCancel}
+                style={{ padding: '10px 28px', fontSize: '0.9rem' }}
+              >
+                Cancel
+              </Button>
             </div>
           </div>
         </div>
@@ -262,7 +299,7 @@ export default function InterviewSetup() {
         </div>
 
         {/* History Column */}
-        <div className="card" style={{ display: 'flex', flexDirection: 'column' }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'fit-content' }}>
           <h3 style={{ fontSize: '1.15rem', marginBottom: '1.25rem', fontFamily: 'Outfit, sans-serif' }}>Recent Sessions</h3>
           
           {historyLoading ? (

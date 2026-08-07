@@ -4,8 +4,8 @@ import api from './api';
  * Create a new mock interview session with generated questions.
  * @param {Object} config - { company_target, role_target, difficulty, interview_type, question_count }
  */
-export const createInterview = (config) => {
-  return api.post('/interview/create/', config);
+export const createInterview = (config, options = {}) => {
+  return api.post('/interview/create/', config, options);
 };
 
 /**

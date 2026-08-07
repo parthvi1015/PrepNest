@@ -118,7 +118,7 @@ export default function ResumeAnalyzer() {
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
               Please wait while our models parse your details. This takes about 10-15 seconds.
             </p>
-            
+
             <div className="processing-steps">
               {steps.map((step, index) => {
                 let statusClass = "";
@@ -130,7 +130,7 @@ export default function ResumeAnalyzer() {
                   statusClass = "active";
                   icon = "⚡";
                 }
-                
+
                 return (
                   <div key={index} className={`processing-step ${statusClass}`}>
                     <span>{icon}</span>
@@ -148,7 +148,7 @@ export default function ResumeAnalyzer() {
   // 2. Results Dashboard State
   if (analysisResult) {
     const { parsed_data, ats_score, ats_category, job_description, uploaded_at, file_name } = analysisResult;
-    
+
     return (
       <div className="page-wrapper">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '12px' }}>
@@ -160,7 +160,7 @@ export default function ResumeAnalyzer() {
               Analyzed file: <strong>{file_name}</strong> • {new Date(uploaded_at).toLocaleDateString()}
             </p>
           </div>
-          <button 
+          <button
             onClick={handleReset}
             style={{
               padding: '10px 20px',
@@ -220,7 +220,7 @@ export default function ResumeAnalyzer() {
               <p style={{ fontSize: '0.95rem', color: 'var(--color-text-secondary)', lineHeight: '1.6' }}>
                 {parsed_data.summary}
               </p>
-              
+
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -262,40 +262,74 @@ export default function ResumeAnalyzer() {
 
             {/* Skills Comparison */}
             <div className="card">
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '12px', fontFamily: 'Outfit, sans-serif' }}>
+              <h3 style={{ fontSize: '1.2rem', marginBottom: '16px', fontFamily: 'Outfit, sans-serif' }}>
                 Skills Assessment
               </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', minWidth: '0' }}>
-                <div>
-                  <h4 style={{ fontSize: '0.9rem', color: 'var(--color-success)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    🟢 Identified Skills ({parsed_data.skills?.length || 0})
-                  </h4>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {parsed_data.skills?.map((skill, index) => (
-                      <span key={index} className="skill-tag">{skill}</span>
-                    ))}
-                    {(!parsed_data.skills || parsed_data.skills.length === 0) && (
-                      <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>None found</span>
-                    )}
-                  </div>
-                </div>
 
-                <div>
-                  <h4 style={{ fontSize: '0.9rem', color: 'var(--color-error)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    🔴 Missing target skills ({parsed_data.missing_skills_for_target?.length || 0})
-                  </h4>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {parsed_data.missing_skills_for_target?.map((skill, index) => (
-                      <span key={index} className="skill-tag-missing">{skill}</span>
-                    ))}
-                    {(!parsed_data.missing_skills_for_target || parsed_data.missing_skills_for_target.length === 0) && (
-                      <span style={{ fontSize: '0.85rem', color: 'var(--color-success)', fontStyle: 'italic', fontWeight: 500 }}>
-                        No missing skills identified! Perfect alignment.
-                      </span>
+              {(() => {
+                const matchedSkills = parsed_data.matching_skills_for_target || [];
+                const missingSkills = parsed_data.missing_skills_for_target || [];
+                const otherSkills = (parsed_data.skills || []).filter(
+                  (s) => !matchedSkills.some((m) => m.toLowerCase() === s.toLowerCase())
+                );
+
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', minWidth: '0' }}>
+                      {/* Matched Target Skills */}
+                      <div style={{ backgroundColor: 'var(--color-bg-subtle, rgba(34, 197, 94, 0.05))', padding: '1rem', borderRadius: 'var(--radius-md, 8px)', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
+                        <h4 style={{ fontSize: '0.9rem', color: 'var(--color-success, #16a34a)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          🟢 Matched Target Skills ({matchedSkills.length})
+                        </h4>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                          {matchedSkills.map((skill, index) => (
+                            <span key={index} className="skill-tag" style={{ backgroundColor: 'rgba(34, 197, 94, 0.15)', color: 'var(--color-success, #16a34a)', border: '1px solid rgba(34, 197, 94, 0.3)' }}>
+                              {skill}
+                            </span>
+
+                          ))}
+                          {matchedSkills.length === 0 && (
+                            <span style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                              No matching skills found for job description
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Missing Target Skills */}
+                      <div style={{ backgroundColor: 'var(--color-bg-subtle, rgba(239, 68, 68, 0.05))', padding: '1rem', borderRadius: 'var(--radius-md, 8px)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                        <h4 style={{ fontSize: '0.9rem', color: 'var(--color-error, #dc2626)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          🔴 Missing Target Skills ({missingSkills.length})
+                        </h4>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                          {missingSkills.map((skill, index) => (
+                            <span key={index} className="skill-tag-missing">{skill}</span>
+                          ))}
+                          {missingSkills.length === 0 && (
+                            <span style={{ fontSize: '0.85rem', color: 'var(--color-success)', fontStyle: 'italic', fontWeight: 500 }}>
+                              No missing skills identified! Perfect alignment.
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Other Resume Skills */}
+                    {otherSkills.length > 0 && (
+                      <div style={{ paddingTop: '1rem', borderTop: '1px dashed var(--color-border)' }}>
+                        <h4 style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', marginBottom: '8px' }}>
+                          ⚪ Other Identified Resume Skills ({otherSkills.length})
+                        </h4>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                          {otherSkills.map((skill, index) => (
+                            <span key={index} className="skill-tag" style={{ opacity: 0.85 }}>{skill}</span>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
-                </div>
-              </div>
+                );
+              })()}
             </div>
 
             {/* Education & Certifications */}
